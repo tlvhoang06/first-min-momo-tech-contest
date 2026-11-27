@@ -1,0 +1,38 @@
+# Temporary brainstorming & planning docs
+temp/
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build & frameworks
+.next/
+out/
+build/
+dist/
+.vercel/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.cache/
+*.tsbuildinfo
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
