@@ -1,5 +1,11 @@
 # Bàn giao backend cho Dev B
 
+## Chạy thử nút Gemini · UC-01
+
+Chạy `python backend/start_gemini.py` trong terminal VS Code, nhập key ở lời nhắc ẩn, chọn model text hỗ trợ JSON schema và mở địa chỉ Flask in ra (mặc định cổng 5051). Nút phân tích gửi `POST /api/cases/analyze` với cookie phiên và `Idempotency-Key`. UI giữ tin nhập khi nhận `503 ANALYSIS_UNAVAILABLE`. Khi nhận `201` và `state=ANALYZED`, dùng `analysis.next_action`, `analysis.evidence` và `case_id` để hiển thị; lần GET sau reload đọc hồ sơ từ DB. Key và tên model dùng cho lời gọi Google được cấu hình ở backend. [Các bước kiểm tra từ Network đến SQLite](02-Gemini-tu-nut-bam-den-SQLite.md).
+
+Đã kiểm tra đường POST → ghi JSON → GET với phản hồi AI mô phỏng và DB thử riêng. Cần key của project để ghi nhận kết quả gọi Gemini thật.
+
 **Cách theo dõi request trong VS Code:** Mục 3 của [bài thực hành local](01-Chay-luong-core.md) chỉ vị trí bắt đầu, hàm tiếp nhận và điểm quay về UI cho mở trang, lưu, F5 và phân tích. Sau POST thành công, UI dùng ngay JSON trả về. Khi tải lại URL có `?case=`, UI gọi GET để đọc dữ liệu đã lưu.
 
 ## Bản local đã chạy · Trang thử cùng origin

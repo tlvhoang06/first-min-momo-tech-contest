@@ -70,6 +70,8 @@ Mở thư mục MoMo trong VS Code. Nhấn **Ctrl+P**, gõ đường dẫn có s
 
 ## 4. Thêm AI vào hình dung trên
 
+Làm tiếp [Bài 2 · Cấu hình Gemini và kiểm tra một hồ sơ trong SQLite](02-Gemini-tu-nut-bam-den-SQLite.md) để chạy luồng này trong VS Code.
+
 Nút **Gửi Gemini phân tích và lưu** gửi nội dung cho Gemini qua backend. Server yêu cầu model trích chi tiết, kiểm tra cấu trúc và so câu trích với tin gốc trước khi lưu. Bạn có thể đọc phần này sau khi hiểu hai mũi tên POST/GET. [Hàm phân tích](../backend/analyze.py).
 
 Để thử AI, đặt hai biến `GEMINI_API_KEY` và `GEMINI_MODEL` trong môi trường chạy Python. Giá trị model là ID model Gemini hỗ trợ generateContent và JSON schema mà tài khoản của bạn có quyền dùng. Khởi động lại server sau khi cấu hình và thử bằng tin giả lập. Nếu có server chạy sẵn ở cổng 5050, bạn cũng có thể mở PowerShell mới, đặt `$env:FIRSTMIN_PORT='5051'`, chạy server rồi mở http://127.0.0.1:5051.
