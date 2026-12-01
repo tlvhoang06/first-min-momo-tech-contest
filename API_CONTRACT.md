@@ -1,7 +1,92 @@
 # API Contract — FirstMin (Chặn lừa đảo từ phút đầu)
 
-> **Mục đích:** Hợp đồng API chốt chung giữa **Dev A (`backend/`)** và **Dev B (`frontend/`)** để 2 bên code song song không xung đột.
-> Khi `NEXT_PUBLIC_USE_MOCK=false` và cấu hình `NEXT_PUBLIC_API_BASE_URL` trong `frontend/.env.local`, Frontend sẽ tự động gọi trực tiếp các endpoint bên dưới.
+## V2 · Hồ sơ phân tích văn bản (UC-01)
+
+**Trạng thái:** Đã chốt giao diện cho lần tích hợp đầu tiên. Hai endpoint dưới đây đang chờ triển khai. Frontend hiện dùng contract v1 ở cuối trang. [Ghi chú tích hợp và sơ đồ cho Dev B](Doc/Ban-giao-Dev-B.md).
+
+### Tạo hồ sơ qua `POST /api/cases/analyze`
+
+Client gửi `Content-Type: application/json`, `Authorization: Bearer <access_token>` của phiên Supabase (kể cả phiên đăng nhập ẩn danh) và `Idempotency-Key: <uuid>`. Tạo key khi người dùng gửi nội dung mới. Dùng lại key nếu phải gửi lại cùng thao tác do mất kết nối. Server xác định người dùng và workspace từ phiên.
+
+```json
+{
+  "input_type": "text",
+  "text": "Mẹ chuyển giúp con 20 triệu, đừng gọi lại."
+}
+```
+
+Ví dụ kết quả `201 Created` sau khi lưu thành công. Ví dụ dùng dữ liệu giả lập.
+
+```json
+{
+  "request_id": "req_demo_01",
+  "server_time": "2026-12-01T09:00:00+07:00",
+  "case_id": "case_demo_01",
+  "case_version": 1,
+  "state": "ANALYZED",
+  "analysis": {
+    "request_summary": "Người tự xưng là con nhờ mẹ chuyển 20 triệu đồng và dặn đừng gọi lại.",
+    "claimed_actor": "con",
+    "requested_action": "chuyển tiền",
+    "amount_vnd": 20000000,
+    "bank_code": null,
+    "account_number": null,
+    "signal_status": "CONCERN",
+    "data_status": "INCOMPLETE",
+    "evidence": [
+      {
+        "source_id": "input_text",
+        "quote": "đừng gọi lại",
+        "claim": "Người gửi yêu cầu mẹ tránh gọi lại.",
+        "reason": "Lời dặn này cản trở việc đối chiếu yêu cầu chuyển tiền qua cuộc gọi."
+      }
+    ],
+    "next_action": "Gọi cho con qua số mẹ đã lưu để hỏi có đúng con vừa nhờ chuyển tiền hay không.",
+    "clarifying_question": null,
+    "possible_next_step": null
+  }
+}
+```
+
+| Trường | Ý nghĩa cho frontend |
+|---|---|
+| `case_id`, `case_version` | ID là chuỗi bất biến do server cấp. Version là số nguyên bắt đầu từ 1 và xác định nội dung đã được xem. |
+| `signal_status` | `CONCERN` khi có dấu hiệu dựa trên bằng chứng, `NO_CLEAR_SIGNAL` khi chưa thấy dấu hiệu cụ thể trong nội dung. |
+| `data_status` | `SUFFICIENT` hoặc `INCOMPLETE` theo chi tiết cần đối chiếu. Hiển thị độc lập với dấu hiệu rủi ro. |
+| Chi tiết yêu cầu | Các trường trích xuất chưa rõ nhận `null`. `amount_vnd` là số nguyên hoặc null. `account_number` là chuỗi hoặc null để giữ số 0 đầu. |
+| `evidence` | Mảng tối đa ba mục. Trong luồng text, `source_id=input_text` chỉ văn bản nguồn của chính phiên bản hồ sơ này. Server kiểm tra câu trích có trong nguồn. |
+| Hướng dẫn | Hiện `next_action` trước. Hai trường tùy chọn `clarifying_question` và `possible_next_step` là chuỗi hoặc null. |
+
+### Đọc lại qua `GET /api/cases/{case_id}`
+
+Dùng cùng cơ chế xác thực. Thành công trả `200 OK` với cấu trúc trên, phiên bản hiện hành và kết quả đã lưu. `request_id` và `server_time` thuộc lượt đọc mới. Server kiểm tra quyền chủ hồ sơ và workspace trước khi trả dữ liệu. Kết quả đối chiếu cảnh báo cộng đồng sẽ có contract riêng khi triển khai matcher.
+
+### Lỗi và gửi lại
+
+Ví dụ lỗi khi gửi văn bản trống, HTTP `422`:
+
+```json
+{
+  "request_id": "req_demo_02",
+  "server_time": "2026-12-01T09:01:00+07:00",
+  "error": { "code": "INVALID_INPUT", "message": "Hãy nhập nội dung cần kiểm tra.", "field": "text" }
+}
+```
+
+| HTTP | `error.code` | Hành vi frontend |
+|---|---|---|
+| 401 | `SESSION_REQUIRED` | Khôi phục phiên hợp lệ. |
+| 404 | `CASE_NOT_FOUND` | Hiện hồ sơ không khả dụng, kể cả khi hồ sơ thuộc người khác. |
+| 409 | `KEY_PAYLOAD_CONFLICT` | Key đã dùng cho nội dung khác. Tạo key mới khi người dùng xác nhận gửi nội dung đã sửa. |
+| 422 | `INVALID_INPUT` | Hiện lỗi tại trường liên quan. |
+| 429 | `RATE_LIMITED` | Giữ bản nhập và cho thử lại sau. |
+| 503 | `ANALYSIS_UNAVAILABLE` | Giữ bản nhập và hiển thị thao tác thử lại. |
+
+Server giới hạn key theo người dùng, workspace và route. Cùng key và payload chỉ tạo tối đa một hồ sơ, kể cả khi hai request đến đồng thời. Nếu lần trước thành công, trả lại kết quả đã ghi. Nếu AI lỗi tạm thời, cùng key được thử lại trên cùng thao tác.
+
+## V1 · Contract mà frontend hiện tham chiếu
+
+Khi bật gọi API thật trong client v1, frontend dùng `NEXT_PUBLIC_API_BASE_URL` với các route bên dưới. Các ví dụ v1 cũng phục vụ chế độ mock trong quá trình chuyển sang v2.
 
 ---
 

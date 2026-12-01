@@ -1,0 +1,52 @@
+# Bàn giao backend cho Dev B
+
+## 01/12/2026 · UC-01 · Phân tích văn bản và mở lại hồ sơ
+
+**Trạng thái bàn giao:** Đã có contract và ví dụ đủ để chuẩn bị kiểu TypeScript và màn hình. API, lưu trữ và AI thật là các phần việc backend tiếp theo. [Contract và JSON mẫu](../API_CONTRACT.md).
+
+### Điều thay đổi và lý do
+
+| Frontend đang dùng | Thiết kế cho lần tích hợp tới | Lý do |
+|---|---|---|
+| `POST /api/analyze` trả kết quả cho trang hiện tại | `POST /api/cases/analyze` tạo hồ sơ có ID. `GET /api/cases/{case_id}` đọc lại hồ sơ. | Người dùng có thể mở lại kết quả sau khi tải lại trang. Hai thao tác tạo và đọc có chi phí và tác dụng khác nhau. |
+| `analysis_id` | `case_id` và `case_version` | ID cho biết đang xem hồ sơ nào. Version cho biết đang xem nội dung ở lần sửa nào. Sau này phiếu Family sẽ gắn với cả hai. |
+| Một nhãn `risk_level` | Hai trường `analysis.signal_status` và `analysis.data_status` | Cùng một tin có thể vừa có dấu hiệu gây áp lực, vừa thiếu ngân hàng và tài khoản để đối chiếu. Suy ra cả hai giá trị từ nhãn cũ sẽ làm mất thông tin. |
+| `highlighted_evidence` với câu trích và lý do | `analysis.evidence[]` bổ sung nguồn và nhận định | Người đọc nhìn được câu chữ nào hỗ trợ nhận định nào. |
+
+### Đường đi của một tin nhắn
+
+Sơ đồ mô tả luồng sẽ triển khai. Lan nhập “Mẹ chuyển giúp con 20 triệu, đừng gọi lại.”
+
+```mermaid
+sequenceDiagram
+    actor Lan
+    participant UI as Frontend
+    participant API as Backend
+    participant AI as Model AI
+    participant DB as PostgreSQL
+    Lan->>UI: Bấm Kiểm tra
+    UI->>API: POST văn bản, token phiên, key của lần gửi
+    API->>API: Kiểm tra phiên, quyền và key
+    API->>AI: Yêu cầu trích chi tiết và dẫn chứng
+    AI-->>API: Đề xuất số tiền, câu trích và bước kiểm tra
+    API->>API: Kiểm tra kiểu dữ liệu và câu trích với bản gốc
+    API->>DB: Lưu hồ sơ riêng và phiên bản 1
+    API-->>UI: 201, ID hồ sơ và kết quả đã lưu
+    UI-->>Lan: Hiện bước nên làm và câu “đừng gọi lại”
+    Lan->>UI: Mở lại hồ sơ
+    UI->>API: GET theo ID với token phiên
+    API->>DB: Đọc kết quả theo chủ hồ sơ và workspace
+    API-->>UI: 200, phiên bản và kết quả hiện hành
+```
+
+**Vì sao cần key bên cạnh ID?** Server có thể đã lưu xong trong khi điện thoại mất mạng trước khi nhận được ID. Frontend vẫn biết key đã tạo trước khi gửi. Khi thử lại bằng key đó, server nhận ra cùng một thao tác và trả về hồ sơ đã có.
+
+**Vì sao cần nguồn bên cạnh kết quả AI?** Trong ví dụ, “20 triệu” cho phép trích số tiền thành `20000000`, còn “đừng gọi lại” là bằng chứng cho lời dặn tránh gọi. Nội dung chưa nêu tên người con, ngân hàng hay tài khoản. UI có thể hiển thị “Chưa rõ” cho nơi nhận và đề nghị gọi qua số đã lưu.
+
+### Các điểm nối cho Dev B
+
+1. Trong [kiểu dữ liệu API](../frontend/src/types/api.ts), thêm kiểu request/response Case v2 theo JSON mẫu. Các component Family và Report còn dùng v1.
+2. Trong [API client](../frontend/src/lib/api-client.ts), thêm hàm tạo và đọc hồ sơ. Truyền token phiên, giữ cùng key khi retry và đọc lỗi theo HTTP status cùng `error.code`.
+3. Trong [màn kiểm tra](../frontend/src/app/page.tsx), giữ bản nhập khi lỗi. Sau khi tạo thành công, giữ ID trong đường dẫn hoặc cơ chế điều hướng có thể khôi phục sau reload.
+4. Trong [thẻ kết quả](../frontend/src/components/AnalysisResultCard.tsx), hiển thị hành động trước, tiếp theo là bằng chứng và các trường chưa rõ. Dùng kiểu v2 cho luồng này. Các nút gửi Family/Report cần contract tương ứng trước khi nối dữ liệu v2 vào chúng.
+5. Khi backend có URL chạy thử, kiểm tra bằng một tin tự nhập, reload hồ sơ rồi thử gửi với mạng ngắt quãng. Ghi lại HTTP status và `case_id` để hai dev đối chiếu số hồ sơ thực sự được tạo.
