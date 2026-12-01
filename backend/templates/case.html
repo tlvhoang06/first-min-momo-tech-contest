@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phút Một · Hồ sơ tin nhắn</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f4; color: #18372f; font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 44rem; margin: 3rem auto; padding: 0 1rem; }
+  form, article { background: white; padding: 1.5rem; border: 1px solid #cbd8d1; border-radius: 12px; }
+  textarea { width: 100%; margin: .6rem 0; padding: .75rem; font: inherit; }
+  button { font: inherit; padding: .45rem .9rem; margin: .3rem .3rem .3rem 0; cursor: pointer; }
+  button:first-of-type { background: #215543; border: 2px solid #215543; color: white; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
+  #original { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Hồ sơ tin nhắn</h1>
+  <form id="form">
+    <label for="message">Nội dung tin nhắn</label>
+    <textarea id="message" rows="4" maxlength="8000" required></textarea>
+    <button value="/api/cases">Lưu trên máy</button>
+    <button value="/api/cases/analyze">Gửi Gemini phân tích và lưu</button>
+  </form>
+  <p role="status" id="status"></p>
+  <article id="result" hidden>
+    <h2>Hồ sơ đã lưu</h2>
+    <p id="original"></p>
+    <p id="action"></p>
+    <details><summary>Xem dữ liệu server trả về</summary><pre id="output"></pre></details>
+  </article>
+</main>
+<script>
+  const form = document.querySelector("#form");
+  const message = document.querySelector("#message");
+  const statusLine = document.querySelector("#status");
+  const result = document.querySelector("#result");
+  let previousPayload, sendKey;
+
+  function display(data, operation) {
+    document.querySelector("#original").textContent = data.source_text;
+    document.querySelector("#action").textContent = data.analysis?.next_action ?? "Đã lưu bản gốc. Hồ sơ này chưa được phân tích.";
+    document.querySelector("#output").textContent = JSON.stringify(data, null, 2);
+    statusLine.textContent = operation + " · " + data.case_id;
+    result.hidden = false;
+  }
+
+  async function readCase(id) {
+    try {
+      const response = await fetch("/api/cases/" + encodeURIComponent(id));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error.message);
+      display(data, "GET " + response.status);
+    } catch (error) {
+      statusLine.textContent = error.message;
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const route = event.submitter.value;
+    const body = JSON.stringify({input_type: "text", text: message.value});
+    if (previousPayload !== route + body) {
+      previousPayload = route + body;
+      sendKey = crypto.randomUUID();
+    }
+    for (const button of form.querySelectorAll("button")) button.disabled = true;
+    statusLine.textContent = "Đang gửi…";
+    result.hidden = true;
+    try {
+      const response = await fetch(route, {
+        method: "POST", headers: {"Content-Type": "application/json", "Idempotency-Key": sendKey}, body
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error.message);
+      history.replaceState(null, "", "?case=" + encodeURIComponent(data.case_id));
+      display(data, "POST " + response.status);
+      previousPayload = undefined;
+    } catch (error) {
+      statusLine.textContent = error.message;
+    } finally {
+      for (const button of form.querySelectorAll("button")) button.disabled = false;
+    }
+  });
+  const caseId = new URLSearchParams(location.search).get("case");
+  if (caseId) readCase(caseId);
+</script>
+</html>

@@ -23,6 +23,7 @@ dist/
 !.env.example
 
 # Logs & caches
+backend/data/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*

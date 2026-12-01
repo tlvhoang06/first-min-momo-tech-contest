@@ -1,8 +1,12 @@
 # Bàn giao backend cho Dev B
 
+## Bản local đã chạy · Trang thử cùng origin
+
+Bắt đầu bằng [bài thực hành POST và GET](01-Chay-luong-core.md). Chạy `python backend/app.py`, mở http://127.0.0.1:5050 và dùng nút **Lưu trên máy**. Dev B có thể quan sát request thật trong Network để chuẩn bị màn hình. API local dùng cookie HttpOnly do trang chủ cấp và SQLite. Phần tích hợp Next.js với Supabase Bearer/workspace nằm ở bước sau. Nút Gemini cần cấu hình model và khóa tại server. Luồng lưu/đọc local đã được kiểm tra độc lập với dịch vụ AI.
+
 ## 01/12/2026 · UC-01 · Phân tích văn bản và mở lại hồ sơ
 
-**Trạng thái bàn giao:** Đã có contract và ví dụ đủ để chuẩn bị kiểu TypeScript và màn hình. API, lưu trữ và AI thật là các phần việc backend tiếp theo. [Contract và JSON mẫu](../API_CONTRACT.md).
+**Thiết kế đích khi tích hợp online:** [Contract và JSON mẫu](../API_CONTRACT.md).
 
 ### Điều thay đổi và lý do
 

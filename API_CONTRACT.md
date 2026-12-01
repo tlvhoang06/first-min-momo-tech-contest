@@ -2,7 +2,7 @@
 
 ## V2 · Hồ sơ phân tích văn bản (UC-01)
 
-**Trạng thái:** Đã chốt giao diện cho lần tích hợp đầu tiên. Hai endpoint dưới đây đang chờ triển khai. Frontend hiện dùng contract v1 ở cuối trang. [Ghi chú tích hợp và sơ đồ cho Dev B](Doc/Ban-giao-Dev-B.md).
+**Trạng thái:** Bản local có trang thử cùng origin, dùng phiên cookie riêng và SQLite. Nó hỗ trợ tạo bản nháp qua `POST /api/cases`, gọi Gemini khi được cấu hình qua `POST /api/cases/analyze` và mở lại qua GET. Khi đọc bản nháp, `state=DRAFT` và `analysis=null`. Phần Bearer/Supabase bên dưới là giao ước cho bản tích hợp online. Frontend Next.js hiện dùng v1. [Chạy thử local](Doc/01-Chay-luong-core.md) · [Bàn giao Dev B](Doc/Ban-giao-Dev-B.md).
 
 ### Tạo hồ sơ qua `POST /api/cases/analyze`
 
