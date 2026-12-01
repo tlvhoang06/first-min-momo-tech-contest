@@ -1,88 +1,159 @@
 <!doctype html>
+<!-- Khai báo ngôn ngữ tiếng Việt cho trình duyệt và công cụ đọc màn hình. -->
 <html lang="vi">
+<!-- Đọc nội dung và dấu tiếng Việt bằng UTF-8. -->
 <meta charset="utf-8">
+<!-- Cho trang sử dụng đúng chiều rộng màn hình thiết bị. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Đặt tên tab. -->
 <title>Phút Một · Hồ sơ tin nhắn</title>
+<!-- Các quy tắc CSS bên dưới điều khiển hình thức hiển thị. -->
 <style>
+  /* Tính cả viền và khoảng đệm trong chiều rộng phần tử. */
   * { box-sizing: border-box; }
+  /* Đặt màu nền, chữ và kiểu chữ chung cho trang. */
   body { margin: 0; background: #f4f6f4; color: #18372f; font: 17px/1.55 system-ui, sans-serif; }
+  /* Giới hạn độ rộng vùng chính và căn giữa. */
   main { max-width: 44rem; margin: 3rem auto; padding: 0 1rem; }
+  /* Tạo khung cho form nhập và thẻ kết quả. */
   form, article { background: white; padding: 1.5rem; border: 1px solid #cbd8d1; border-radius: 12px; }
+  /* Cho ô nhập chiếm đủ chiều rộng và dùng cùng phông chữ. */
   textarea { width: 100%; margin: .6rem 0; padding: .75rem; font: inherit; }
+  /* Tạo khoảng đệm và con trỏ cho nút bấm. */
   button { font: inherit; padding: .45rem .9rem; margin: .3rem .3rem .3rem 0; cursor: pointer; }
+  /* Tô màu cho nút lưu trên máy. */
   button:first-of-type { background: #215543; border: 2px solid #215543; color: white; }
+  /* Cho JSON xuống dòng để đọc được trên màn hình hẹp. */
   pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
+  /* Giữ xuống dòng của tin gốc và ngắt chuỗi dài. */
   #original { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
+<!-- Vùng nội dung chính của trang. -->
 <main>
+  <!-- Tiêu đề hiển thị khi mở trang. -->
   <h1>Hồ sơ tin nhắn</h1>
+  <!-- JavaScript lắng nghe sự kiện gửi của form này. -->
   <form id="form">
+    <!-- Nhãn liên kết với ô nhập nhờ cùng mã message. -->
     <label for="message">Nội dung tin nhắn</label>
+    <!-- Ô bắt buộc nhập, giới hạn 8.000 ký tự ở trình duyệt. -->
     <textarea id="message" rows="4" maxlength="8000" required></textarea>
+    <!-- Giá trị của nút chọn route lưu bản nháp. -->
     <button value="/api/cases">Lưu trên máy</button>
+    <!-- Giá trị của nút chọn route phân tích trước khi lưu. -->
     <button value="/api/cases/analyze">Gửi Gemini phân tích và lưu</button>
   </form>
+  <!-- Vị trí báo tiến trình, mã HTTP hoặc lỗi cho người dùng. -->
   <p role="status" id="status"></p>
+  <!-- Thẻ kết quả khởi đầu ở trạng thái ẩn. -->
   <article id="result" hidden>
+    <!-- Tiêu đề của thẻ kết quả. -->
     <h2>Hồ sơ đã lưu</h2>
+    <!-- JavaScript sẽ điền lại nội dung gốc vào đây. -->
     <p id="original"></p>
+    <!-- Hiện hướng dẫn AI hoặc trạng thái bản nháp. -->
     <p id="action"></p>
+    <!-- Cho người học mở ra để xem toàn bộ JSON thực nhận. -->
     <details><summary>Xem dữ liệu server trả về</summary><pre id="output"></pre></details>
   </article>
 </main>
+<!-- Trình duyệt chạy phần JavaScript sau khi đã đọc các phần tử phía trên. -->
 <script>
+  // Tìm form để đăng ký hàm xử lý lúc người dùng gửi.
   const form = document.querySelector("#form");
+  // Giữ tham chiếu tới ô nhập để đọc giá trị khi bấm nút.
   const message = document.querySelector("#message");
+  // Tìm dòng trạng thái để cập nhật trong khi gửi và sau khi nhận kết quả.
   const statusLine = document.querySelector("#status");
+  // Tìm thẻ kết quả để ẩn hoặc hiện.
   const result = document.querySelector("#result");
+  // Giữ nội dung lần gửi và key tương ứng để có thể thử lại sau lỗi.
   let previousPayload, sendKey;
 
+  // Cả GET và POST đều gọi hàm này sau khi nhận dữ liệu thành công.
   function display(data, operation) {
+    // Đưa tin gốc lên trang dưới dạng văn bản thuần.
     document.querySelector("#original").textContent = data.source_text;
+    // Nếu có phân tích thì hiện hành động gợi ý, nếu còn là bản nháp thì hiện lời giải thích.
     document.querySelector("#action").textContent = data.analysis?.next_action ?? "Đã lưu bản gốc. Hồ sơ này chưa được phân tích.";
+    // Định dạng đối tượng thành JSON thụt vào hai khoảng trắng để dễ đọc.
     document.querySelector("#output").textContent = JSON.stringify(data, null, 2);
+    // Hiện loại request, mã HTTP và ID hồ sơ.
     statusLine.textContent = operation + " · " + data.case_id;
+    // Mở thẻ kết quả cho người dùng.
     result.hidden = false;
   }
 
+  // Cuối script sẽ gọi hàm này nếu URL đang mở chứa mã hồ sơ.
   async function readCase(id) {
+    // Chuẩn bị xử lý cả lỗi mạng và phản hồi lỗi từ server.
     try {
+      // Gửi GET tới Flask. await tạm dừng hàm ở đây để đợi phản hồi.
       const response = await fetch("/api/cases/" + encodeURIComponent(id));
+      // Đọc body JSON từ phản hồi vào biến data.
       const data = await response.json();
+      // Với mã HTTP lỗi, chuyển thông báo sang catch.
       if (!response.ok) throw new Error(data.error.message);
+      // GET thành công thì đưa hồ sơ vừa đọc lên màn hình.
       display(data, "GET " + response.status);
+    // Bắt lỗi đọc hồ sơ hoặc lỗi kết nối.
     } catch (error) {
+      // Hiện lý do cho người dùng.
       statusLine.textContent = error.message;
     }
   }
 
+    // Đăng ký callback bây giờ. Phần thân callback chỉ chạy khi người dùng gửi form.
   form.addEventListener("submit", async event => {
+    // Giữ trang hiện tại để JavaScript tự gửi request.
     event.preventDefault();
+    // Lấy URL từ value của chính nút vừa bấm.
     const route = event.submitter.value;
+    // Đóng gói tin nhắn thành chuỗi JSON backend đọc được.
     const body = JSON.stringify({input_type: "text", text: message.value});
+    // Xem route hoặc nội dung có thay đổi kể từ lần gửi trước.
     if (previousPayload !== route + body) {
+      // Ghi nhớ tổ hợp route và body của lần gửi.
       previousPayload = route + body;
+      // Sinh key mới cho thao tác mới. Khi thử lại cùng dữ liệu sau lỗi sẽ dùng lại key.
       sendKey = crypto.randomUUID();
     }
+    // Khóa hai nút trong lúc đang gửi.
     for (const button of form.querySelectorAll("button")) button.disabled = true;
+    // Báo người dùng chờ phản hồi.
     statusLine.textContent = "Đang gửi…";
+    // Ẩn kết quả cũ trong lúc chờ kết quả mới.
     result.hidden = true;
+    // Từ đây có thể phát sinh lỗi mạng hoặc lỗi do API trả về.
     try {
+      // Gửi request tới Flask. Sau await, hàm này tiếp tục ở dòng đọc response.json().
       const response = await fetch(route, {
+        // Dùng POST, khai báo body là JSON và gửi key để server nhận ra lần thử lại.
         method: "POST", headers: {"Content-Type": "application/json", "Idempotency-Key": sendKey}, body
       });
+      // Đọc JSON do backend trả về cho lần gửi.
       const data = await response.json();
+      // Nếu server trả mã lỗi thì chuyển thẳng tới catch.
       if (!response.ok) throw new Error(data.error.message);
+      // Gắn ID lên thanh địa chỉ để F5 có thể đọc lại, thao tác này không tải trang.
       history.replaceState(null, "", "?case=" + encodeURIComponent(data.case_id));
+      // Hiện dữ liệu từ POST ngay khi có kết quả.
       display(data, "POST " + response.status);
+      // Hoàn tất lần gửi để thao tác chủ động kế tiếp có key mới.
       previousPayload = undefined;
+    // Nhận lỗi mạng hoặc lỗi được ném khi kiểm tra response.ok.
     } catch (error) {
+      // Hiện thông báo và giữ nguyên tin đã nhập.
       statusLine.textContent = error.message;
+    // Khối này luôn chạy sau khi gửi xong dù thành công hay lỗi.
     } finally {
+      // Mở lại nút để người dùng có thể gửi tiếp.
       for (const button of form.querySelectorAll("button")) button.disabled = false;
     }
   });
+  // Ngay khi trang mở, đọc tham số case trong URL hiện tại.
   const caseId = new URLSearchParams(location.search).get("case");
+  // Nếu URL có mã, gọi readCase để gửi GET. Trang mới chưa có mã sẽ đợi người dùng.
   if (caseId) readCase(caseId);
 </script>
 </html>

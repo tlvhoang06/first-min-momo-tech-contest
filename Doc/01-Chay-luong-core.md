@@ -30,13 +30,43 @@ Bạn nhấn F5
 
 Trong bốn thao tác CRUD bạn đã học, bài này dùng **Create** (tạo hồ sơ) và **Read** (đọc hồ sơ). Mã trên thanh địa chỉ cho biết muốn đọc *dòng nào*. Cookie trình duyệt giúp backend kiểm tra *dòng này thuộc phiên nào*.
 
-## 3. Đọc code theo đường đi của tin nhắn
+## 3. Mở VS Code và đi theo một lần chạy
 
-| Thứ tự | Mở file | Tìm đoạn nào |
+Python chạy ở server, JavaScript chạy ở trình duyệt. Trong cùng một bên, tên hàm kèm dấu ngoặc như `owner_id()` là lời gọi trực tiếp. Giữa hai bên, `fetch` gửi một yêu cầu HTTP. Flask dùng **phương thức + đường dẫn** để chọn hàm Python. Khi hàm trả kết quả, trình duyệt tiếp tục sau `await`.
+
+Mở thư mục MoMo trong VS Code. Nhấn **Ctrl+P**, gõ đường dẫn có số dòng trong bảng rồi nhấn Enter. Ví dụ `backend/app.py:147` đưa bạn thẳng tới `create_case`. Tên hàm bên cạnh giúp bạn tìm lại khi file thay đổi.
+
+### Lượt A · Bật server rồi mở trang lần đầu
+
+| Thứ tự | Vị trí trong VS Code | Điều gì chạy và chuyển đi đâu? |
 |---|---|---|
-| 1 | [Trang nhập tin](../backend/templates/case.html) | `form.addEventListener` lấy nội dung ô nhập. `fetch` gửi JSON đến đường dẫn ghi trên nút. |
-| 2 | [Backend Python](../backend/app.py) | `create_case` đọc JSON. Tìm `INSERT INTO cases`, rồi `db.commit()` để thấy nơi ghi dữ liệu. |
-| 3 | [Backend Python](../backend/app.py) | `read_case` tìm bằng `id` và `owner`. Kết quả trả về được trang đưa lên màn hình qua hàm `display`. |
+| 1 | `backend/app.py:34` · `app = Flask(...)` | Khi chạy `python backend/app.py`, Python nạp thư viện, tạo ứng dụng, ghi nhớ các định nghĩa hàm và đăng ký các dòng `@app.get`, `@app.post`. Flask nhờ đó biết sẽ chuyển request nào đến hàm nào. |
+| 2 | `backend/app.py:215` · `__main__` | Chạy đến cuối file, Python gọi `init_db()` (dòng 42) để mở DB và chuẩn bị bảng. Hàm kết thúc, Python quay về dưới dòng vừa gọi và chạy `app.run(...)` để chờ request. |
+| 3 | `backend/app.py:90` · `home` | Bạn mở địa chỉ server. Trình duyệt gửi **GET /**. Flask gọi `home()`; hàm đọc template HTML, cấp cookie nếu cần rồi trả trang. Mỗi phản hồi đều đi qua `private_response` để đặt header bộ nhớ đệm. |
+| 4 | `backend/templates/case.html:107` · `addEventListener` | Trình duyệt đọc trang và đăng ký hàm xử lý sự kiện gửi. Thân hàm này chờ bạn bấm nút. JavaScript tiếp tục xuống dòng 155 để kiểm tra URL. Lần đầu chưa có mã hồ sơ, trang đợi bạn nhập. |
+
+### Lượt B · Bấm “Lưu trên máy”
+
+| Thứ tự | Vị trí trong VS Code | Điều gì chạy và chuyển đi đâu? |
+|---|---|---|
+| 1 | `backend/templates/case.html:107` · sự kiện `submit` | Giờ thân hàm mới chạy. Nó đọc ô nhập, lấy route từ nút vừa bấm, tạo JSON và mã lần gửi. |
+| 2 | `backend/templates/case.html:130` · `await fetch(route, ...)` | Trình duyệt gửi **POST /api/cases** và đợi. Đây là chỗ bạn **chuyển từ đọc HTML/JS sang đọc Python**. |
+| 3 | `backend/app.py:147` · `create_case` | Flask đã đăng ký route POST với hàm này. Hàm gọi `owner_id()`, kiểm tra JSON, rồi tra mã lần gửi. Với nội dung và key mới, luồng đi tiếp đến phần ghi. |
+| 4 | `backend/app.py:205` · `INSERT` | SQLite thêm một dòng. Dòng 209 gọi `commit()` để xác nhận ghi. Hàm gọi `case_response` (dòng 111), hàm này gọi `reply` (dòng 58) để tạo JSON và mã HTTP **201**. |
+| 5 | `backend/templates/case.html:130` · quay về sau `await` | Đọc tiếp xuống `response.json()`, rồi `history.replaceState` (dòng 139) gắn mã hồ sơ vào URL. `display` (dòng 74) hiện nội dung. Thẻ vừa thấy dùng chính JSON từ POST. |
+
+### Lượt C · Nhấn F5 trên hồ sơ vừa lưu
+
+1. Trình duyệt tải lại trang qua **GET /?case=…**. Flask lại vào `home()`. Phần sau dấu hỏi là tham số của trang.
+2. Đọc `backend/templates/case.html:155`. Lần này `caseId` có giá trị nên dòng 157 gọi `readCase(id)` (dòng 88).
+3. Tại dòng 92, `fetch` gửi **GET /api/cases/{id}**. Chuyển sang `backend/app.py:124`, hàm `read_case`. Chú ý tên gần giống nhau: `readCase` chạy trong trình duyệt, `read_case` chạy trong Python.
+4. Python chạy `SELECT ... WHERE id=? AND owner=?`. Có dòng phù hợp thì `case_response` trả **200**. Quay về sau `await fetch` ở dòng 92, JavaScript đọc JSON và gọi lại `display`.
+
+### Lượt D · Nếu bấm nút Gemini
+
+Đi lại lượt B đến bước 3 với **POST /api/cases/analyze**. Tại `backend/app.py:197`, Python gọi trực tiếp `analyze_text(text)`. Mở `backend/analyze.py:54`. Hàm đọc cấu hình, gửi HTTP sang Gemini (dòng 73), kiểm tra kết quả (dòng 89) và trả dữ liệu cho đúng dòng 197 đã gọi nó. Từ đó đi tiếp đến `INSERT`. Thiếu khóa, model, hoặc kết quả sai cấu trúc thì backend trả **503** trước bước ghi. Trang hiện lỗi và giữ tin đã nhập.
+
+**Bài tự kiểm tra trước khi sang AI:** Trong F12 → Network, bật **Preserve log**. Bấm Lưu, ghi lại mã hồ sơ từ phản hồi **POST 201**, nhấn F5 rồi tìm mã đó trong phản hồi **GET 200**. Sau đó thử trả lời bằng lời của bạn: “Dòng nào gửi request? Dòng nào ghi DB? Điều gì khiến F5 đi vào hàm đọc?”
 
 ## 4. Thêm AI vào hình dung trên
 

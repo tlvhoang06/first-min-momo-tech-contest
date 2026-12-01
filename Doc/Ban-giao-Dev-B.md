@@ -1,5 +1,7 @@
 # Bàn giao backend cho Dev B
 
+**Cách theo dõi request trong VS Code:** Mục 3 của [bài thực hành local](01-Chay-luong-core.md) chỉ vị trí bắt đầu, hàm tiếp nhận và điểm quay về UI cho mở trang, lưu, F5 và phân tích. Sau POST thành công, UI dùng ngay JSON trả về. Khi tải lại URL có `?case=`, UI gọi GET để đọc dữ liệu đã lưu.
+
 ## Bản local đã chạy · Trang thử cùng origin
 
 Bắt đầu bằng [bài thực hành POST và GET](01-Chay-luong-core.md). Chạy `python backend/app.py`, mở http://127.0.0.1:5050 và dùng nút **Lưu trên máy**. Dev B có thể quan sát request thật trong Network để chuẩn bị màn hình. API local dùng cookie HttpOnly do trang chủ cấp và SQLite. Phần tích hợp Next.js với Supabase Bearer/workspace nằm ở bước sau. Nút Gemini cần cấu hình model và khóa tại server. Luồng lưu/đọc local đã được kiểm tra độc lập với dịch vụ AI.
