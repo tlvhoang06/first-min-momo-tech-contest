@@ -1,5 +1,9 @@
 # Bàn giao backend cho Dev B
 
+## Landing page kể chuyện theo cuộn
+
+Đọc [trang chủ](../frontend/src/app/page.tsx) để sửa lời dẫn và tình huống. [ScrollStory](../frontend/src/app/scroll-story.tsx) theo dõi các khối có data-reveal bằng IntersectionObserver. [product.css](../frontend/src/app/product.css) tạo chuyển động khi khối nhận lớp story-seen. HTML gốc hiển thị đầy đủ khi tắt JavaScript. Nút đổi số tiền trong minh họa dùng React tại máy. Nút Kiểm tra tin nhắn mới mở màn thao tác. [Cách kiểm bằng bàn phím, điện thoại và chế độ giảm chuyển động](06-Tham-khao-UX.md)
+
 ## Bản triển khai Next.js ngày 03/12
 
 Chạy thư mục `frontend` tại cổng 3000. Trang giới thiệu và sơ đồ ở `/`. Màn Lan ở `/kiem-tra`, hộp phiếu ở `/family`, màn vận hành ở `/workspace`. Component dùng hàm `api()` để lấy phiên Supabase và gửi thao tác tới Next. Mọi lần nhấn gửi cần giữ nguyên nội dung cho tới khi nhận phản hồi. Chỉ hiển thị là đã phân tích khi đọc được trường analysis của đúng hồ sơ. Với phản hồi của Minh, luôn hiển thị snapshot và validity của chính phiếu. UI đã thử ở 390 px, trang rộng và chế độ giảm chuyển động. Các kịch bản cổng 5051 dưới đây thuộc Flask. [Luồng và cách test bản triển khai](09-Ban-nop-Nextjs-Supabase.md) · [Giao ước hiện hành](../API_CONTRACT.md)

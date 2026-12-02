@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { newsreader, beVietnam } from "./story-fonts";
 import "./globals.css";
 import "./product.css";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={`${newsreader.variable} ${beVietnam.variable}`}>
       <body>
         <header className="mast">
           <nav>

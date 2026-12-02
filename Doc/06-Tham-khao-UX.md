@@ -2,7 +2,7 @@
 
 ## Trang giới thiệu và màn thao tác trên Next.js
 
-Người lần đầu vào `/` thấy tình huống chuyển tiền, nút mở form, sơ đồ ba bước và ví dụ đổi số tiền. Người đã biết việc cần làm có thể mở thẳng `/kiem-tra`. Nhấn vào thẻ tin của Minh sẽ điền sẵn tin giả lập. Chỉ nút phân tích trong biểu mẫu mới gửi dữ liệu tới Gemini.
+Người lần đầu vào `/` thấy tình huống chuyển tiền, nút mở form và ba chương có thể cuộn hoặc chọn từ thanh điều hướng. Người đã biết việc cần làm có thể mở thẳng `/kiem-tra`. Nhấn vào thẻ tin của Minh sẽ điền sẵn tin giả lập. Chỉ nút phân tích trong biểu mẫu mới gửi dữ liệu tới Gemini.
 
 | Trang thật để xem | Một thao tác để học bố cục | Quyết định thiết kế của Phút Một |
 |---|---|---|
@@ -10,7 +10,9 @@ Người lần đầu vào `/` thấy tình huống chuyển tiền, nút mở f
 | [Linear](https://linear.app/) | Xem phần minh họa bằng giao diện sản phẩm, rồi cuộn đến phần Intake | Cho khách đổi từ yêu cầu 20 triệu sang 2 triệu và đọc phản hồi gắn với từng bản |
 | [Signal](https://signal.org/) | Cuộn từ phần giới thiệu xuống Why use Signal và Share Without Insecurity | Tách lời giới thiệu, sơ đồ hành trình và tình huống quyền chia sẻ bằng các dải nền riêng |
 
-Mở trang bằng bàn phím và bấm **Cách hoạt động**. Sơ đồ đọc từ trái sang phải trên máy tính và từ trên xuống trên điện thoại. Kim đồng hồ xoay và thẻ tin hiện một lần khi vào trang. Người dùng bật giảm chuyển động vẫn thấy ngay mọi nội dung. [Luồng chạy và cách test](09-Ban-nop-Nextjs-Supabase.md)
+Trang mở bằng ảnh minh họa Lan cầm điện thoại, một câu mô tả và nút kiểm tra. Ba mục **Đọc tin**, **Hỏi người thân**, **Đối chiếu lại** dẫn tới ba phần của cùng một tình huống. Newsreader dùng cho tiêu đề, Be Vietnam Pro dùng cho nội dung, nút và dữ liệu. Hai phông có dấu tiếng Việt và được phục vụ từ chính ứng dụng.
+
+**Cách tự thử.** Mở trang ở đầu rồi cuộn chậm. Tới tin gốc, cụm “đừng gọi lại” được gạch sáng. Phiếu kế tiếp cho thấy hai trường Lan chia sẻ và lời phủ nhận của Minh. Cuộn ngược để đọc lại. Mỗi phần chỉ hiện động một lần. Bật Reduce motion trên thiết bị và tải lại để đọc các phần ngay. Chuyển giữa hai bản 20 triệu và 2 triệu. Cả trang kể chuyện dùng dữ liệu minh họa; người dùng bấm sang biểu mẫu rồi gửi mới phát sinh request phân tích. [Luồng chạy và cách test](09-Ban-nop-Nextjs-Supabase.md)
 
 ## Tài liệu nguyên mẫu cổng 5051
 
@@ -34,3 +36,12 @@ Lan mở trang vì muốn biết nên làm gì với tin nhắn trước mặt. 
 ## Tự đo xem giao diện đã dễ dùng chưa
 
 Mở trang ở chiều rộng 390 px. Nhờ người chưa xem demo thực hiện hai việc mà không chỉ vị trí nút. Thứ nhất, dán một tin và tìm bước nên làm tiếp theo. Thứ hai, đóng vai Minh rồi đọc lại số tiền mình được hỏi và gửi lời phủ nhận. Ghi nhãn đầu tiên khiến họ dừng lại hoặc bấm nhầm. Chạy thêm một lượt bằng phím Tab và Enter để kiểm tra thứ tự ô nhập, nút gửi và phản hồi. Đây là tiêu chí cho lần sửa UI tiếp theo. [Kịch bản và dữ liệu thử](05-Tu-test-Lan-va-Minh.md)
+
+<details>
+<summary>Ảnh minh họa Lan và prompt tạo ảnh</summary>
+
+Ảnh được tạo bằng ImageGen tích hợp, sau đó xuất WebP cho desktop và điện thoại. [Ảnh dùng trên trang chủ](../frontend/public/images/lan-doc-tin.webp)
+
+Photorealistic natural documentary editorial photograph for a Vietnamese digital safety product. A Vietnamese mother in her late forties with simple dark shoulder-length hair and pale warm linen shirt in profile, pausing quietly to read her dark smartphone in a sunlit Vietnamese apartment with deep forest-green louvered shutters, golden late-afternoon stripes of light and rich warm wood. Unposed, composed and thoughtful, with realistic hands. Architectural medium wide shot, subject on the right half and phone near the center. Portrait/near square composition for a tall hero crop. Gentle analog film grain, deep natural tonal contrast, restrained saturation, premium independent editorial photography. The phone screen faces her, no legible text, no graphics, no typography, no logos.
+
+</details>
