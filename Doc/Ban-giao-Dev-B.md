@@ -1,5 +1,9 @@
 # Bàn giao backend cho Dev B
 
+## Bản triển khai Next.js ngày 03/12
+
+Chạy thư mục `frontend` tại cổng 3000. Màn Lan ở `/`, hộp phiếu ở `/family`, màn vận hành ở `/workspace`. Component dùng hàm `api()` để lấy phiên Supabase và gửi thao tác tới Next. Mọi lần nhấn gửi cần giữ nguyên nội dung cho tới khi nhận phản hồi. Chỉ hiển thị là đã phân tích khi đọc được trường analysis của đúng hồ sơ. Với phản hồi của Minh, luôn hiển thị snapshot và validity của chính phiếu. UI đã thử ở 390 px, trang rộng và chế độ giảm chuyển động. Các kịch bản cổng 5051 dưới đây thuộc Flask. [Luồng và cách test bản triển khai](09-Ban-nop-Nextjs-Supabase.md) · [Giao ước hiện hành](../API_CONTRACT.md)
+
 Hiện Dev A phụ trách cả hai phía. Để tự đóng vai Lan và Minh trên cùng máy, dùng [kịch bản test với hai tài khoản demo](05-Tu-test-Lan-va-Minh.md). Khi chỉnh giao diện Case và Family, đối chiếu với [ba landing page và thứ tự ưu tiên cho bản nộp](06-Tham-khao-UX.md).
 
 ## Màn Lan trên cổng 5051

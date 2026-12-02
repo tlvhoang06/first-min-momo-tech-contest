@@ -1,5 +1,23 @@
 # API Contract — FirstMin (Chặn lừa đảo từ phút đầu)
 
+## API của bản Next.js dùng để triển khai
+
+Trang web gọi `POST /api/check` cùng origin, gửi JSON và `Authorization: Bearer <access_token>` lấy từ Supabase Auth. Trường `op` chọn nghiệp vụ. Server xác định chủ hồ sơ từ token. Với thao tác đọc, vẫn dùng POST vì giao diện gửi tên nghiệp vụ và bộ lọc trong JSON. Mục V2 và V1 phía dưới mô tả các nguyên mẫu trước.
+
+| op | Dữ liệu ngoài op | Kết quả thành công |
+|---|---|---|
+| analyze | key UUID, source hoặc image gồm mimeType và data base64 | 201 gồm id khi vừa lưu, 200 cùng id khi gửi lại |
+| draft, read, recent | draft cần key và source, read cần id, recent không cần tham số | Hồ sơ, hoặc danh sách tối đa 10 hồ sơ của chủ |
+| history, edit, image, delete | id. edit cần version và details. delete cần version | Danh sách phiên bản, hồ sơ cập nhật, ảnh riêng dạng src hoặc deleted |
+| invite, accept, confirm, list, links, unlink | accept/confirm cần code, unlink cần id liên kết | Mã mời hoặc trạng thái, danh sách lời mời hoặc liên kết |
+| share, inbox, respond, revoke | share cần id hồ sơ, version, link, fields, claimed và key. respond cần id phiếu và outcome, MATCHED cần cả checks, method, note. revoke cần id phiếu | Phiếu chứa snapshot, danh sách có validity, phản hồi hoặc revoked |
+| report, withdraw, match | id hồ sơ. report cần consent bằng true | reported hoặc active và reported |
+| review, publish, retract | review dùng phiên Ops. publish/retract cần mechanism và revision | Danh sách nhóm nguồn hoặc trạng thái duyệt |
+
+Ví dụ gửi `{"op":"analyze","key":"35b4d81e-54a4-4add-a87e-fbdd5eab8a07","source":"Mẹ chuyển giúp con 20 triệu ngay nhé."}`. Sau khi nhận id, gửi `{"op":"read","id":"<id vừa nhận>"}` bằng cùng phiên. Kết quả có source, analysis, details và version. Bản nháp có analysis bằng null.
+
+Lỗi trả JSON có trường error. 401 yêu cầu phiên mới, 403 thiếu quyền, 409 xung đột, 413 ảnh quá lớn, 422 dữ liệu không hợp lệ, 429 chạm trần của ứng dụng, 503 thiếu dịch vụ hoặc AI không trả được kết quả dùng được. Lỗi upstream có thể kèm mã Gemini trong thông báo. `GET /api/health` chỉ kiểm sự hiện diện của cấu hình. [Cách lần theo request và nghiệm thu](Doc/09-Ban-nop-Nextjs-Supabase.md)
+
 ## V2 · Hồ sơ phân tích văn bản (UC-01)
 
 **Trạng thái:** Bản local có trang thử cùng origin, dùng phiên cookie riêng và SQLite. Nó hỗ trợ tạo bản nháp qua `POST /api/cases`, gọi Gemini khi được cấu hình qua `POST /api/cases/analyze` và mở lại qua GET. Khi đọc bản nháp, `state=DRAFT` và `analysis=null`. Phần Bearer/Supabase bên dưới là giao ước cho bản tích hợp online. Frontend Next.js hiện dùng v1. [Chạy thử local](Doc/01-Chay-luong-core.md) · [Bàn giao Dev B](Doc/Ban-giao-Dev-B.md).

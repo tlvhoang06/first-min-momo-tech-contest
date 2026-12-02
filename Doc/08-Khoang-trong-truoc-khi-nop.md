@@ -1,5 +1,7 @@
 # Phút Một AI còn thiếu gì để nộp?
 
+**Cập nhật sau rà soát.** Bảng bên dưới là ảnh chụp tiến độ tại commit 9a66b38. Phương án phát hành đã được sửa theo tài liệu gốc: Next.js và Supabase/PostgreSQL. Xem [hướng dẫn bản nộp](../README.md).
+
 Rà soát ngày 03/12/2026 tại bản sản phẩm `9a66b38`. Phút Một đã có một tình huống có thể trình diễn trên máy. Lan lưu yêu cầu chuyển 20 triệu, hỏi đúng tài khoản Minh, nhận lời phủ nhận và xem lại chính xác bản Minh đã trả lời. Khoảng trống lớn nhất là đưa trải nghiệm có AI đó đến tay một giám khảo mở app lần đầu.
 
 ## 1. Các điều kiện để giám khảo tự dùng được

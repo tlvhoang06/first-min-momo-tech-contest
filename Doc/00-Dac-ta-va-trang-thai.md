@@ -1,5 +1,7 @@
 # Phút Một AI · Đặc tả để code và trạng thái triển khai
 
+**Quyết định kiến trúc cho bản nộp (03/12).** Dùng Next.js cho cả giao diện và API, Supabase Auth, PostgreSQL có RLS và Supabase Storage riêng tư. Flask/SQLite bên dưới là bản thử local. Quyết định này thay cho đề xuất đưa bản Flask lên mạng ở các nhật ký trước. [Đề xuất trang 6](Phut_Mot_AI_Product_Proposal_Updated.pdf#page=6) · [Đặc tả trang 19](Phut_Mot_AI_Product_Vision_Use_Case_Spec_v2.pdf#page=19)
+
 **Cập nhật 02/12/2026.** Một người gửi tin nhắn hoặc ảnh đáng ngờ, xem lời khuyên có dẫn chứng rồi có thể nhờ đúng người thân đối chiếu. Người gửi có thêm lựa chọn góp một bản báo cáo riêng. Chuyên viên vận hành đọc các báo cáo đã được chia sẻ để xem xét và phát hành cảnh báo cộng đồng.
 
 ## Nhóm đọc tài liệu nào?

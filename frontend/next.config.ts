@@ -1,17 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  poweredByHeader: false,
+  devIndicators: false,
+  // Mỗi người xem hồ sơ riêng. API đọc JWT và trả Cache-Control: no-store.
 };
 
 export default nextConfig;

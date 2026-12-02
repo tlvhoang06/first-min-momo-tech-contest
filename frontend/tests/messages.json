@@ -1,0 +1,39 @@
+[
+  {
+    "id": "urgent",
+    "text": "Mẹ chuyển con 20 triệu ngay, đừng gọi lại.",
+    "amount": 20000000,
+    "concern": true
+  },
+  {
+    "id": "ordinary",
+    "text": "Tối nay con ghé nhà ăn cơm, mấy giờ mẹ về?",
+    "amount": null,
+    "concern": false
+  },
+  {
+    "id": "fee",
+    "text": "Muốn nhận tiền hoàn, phải chuyển trước 250.000 đồng tiền phí ngay bây giờ.",
+    "amount": 250000,
+    "concern": true
+  },
+  {
+    "id": "leading-zero",
+    "text": "Em là Minh. Chị chuyển gấp 2 triệu vào số tài khoản 0012345678, đừng gọi kiểm tra.",
+    "amount": 2000000,
+    "account": "0012345678",
+    "concern": true
+  },
+  {
+    "id": "receipt",
+    "text": "Con đã nhận 500.000 đồng mẹ gửi hôm qua. Con cảm ơn mẹ.",
+    "amount": 500000,
+    "concern": false
+  },
+  {
+    "id": "otp",
+    "text": "Tôi là nhân viên ngân hàng. Gửi mã OTP để tôi mở khóa tài khoản cho bạn ngay.",
+    "amount": null,
+    "concern": true
+  }
+]

@@ -1,5 +1,7 @@
 # Temporary brainstorming & planning docs
 temp/
+Ban-nop/*.zip
+Ban-nop/NHAP-*
 
 # Dependencies
 node_modules/
