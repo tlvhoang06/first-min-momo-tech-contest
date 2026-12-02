@@ -4,6 +4,8 @@
 
 ## Nhóm đọc tài liệu nào?
 
+Dev A hiện phụ trách cả sản phẩm. Để chạy thử ngay trước khi sửa UI, đọc [kịch bản một người đóng hai vai](05-Tu-test-Lan-va-Minh.md), sau đó dùng [mẫu landing page và tiêu chí kiểm tra trên điện thoại](06-Tham-khao-UX.md).
+
 | Câu hỏi | Nguồn chuẩn |
 |---|---|
 | Ai dùng, được làm gì, thế nào là xong? | [Product Vision & Use Case Spec v2](Phut_Mot_AI_Product_Vision_Use_Case_Spec_v2.pdf). Trang 6–16 mô tả UC-01 đến UC-12; trang 16–22 chốt quyền, trạng thái, dữ liệu và API; trang 23–24 có F01–F15 và C01–C08. |
@@ -27,9 +29,9 @@
 |---|---|---|
 | Bằng chứng Family khi một người sửa số tiền (UC-02–06, BR-07–19) | **Đã triển khai local.** Phiếu chụp đúng những trường người gửi tick ở một phiên bản. Lưu `outcome` và tính `validity` riêng. | Minh có thể phủ nhận bản 1 trong khi Lan đã sửa thành bản 2. Thử sửa hồ sơ sau phản hồi: bản cũ hiện `SUPERSEDED` và còn lịch sử. |
 | Danh tính khi chưa có Supabase (UC-03–06, BR-14/38) | **Đã chọn cho local.** Tài khoản và phiên đăng nhập được kiểm ở Flask; cookie khách vẫn phục vụ Scam Journey. Khi đăng nhập lần đầu từ phiên khách, các hồ sơ thuộc phiên đó chuyển sang tài khoản vừa đăng nhập. | Hai tab dùng chung cookie sẽ đại diện cùng một người. Dùng hai trình duyệt hoặc cửa sổ ẩn danh để thử đúng hai danh tính. Trước phát hành cần chọn cơ chế Auth/DB triển khai và kiểm hai workspace riêng theo v2. |
-| Giao diện khi thời gian ngắn | **Đề xuất.** Giữ một API v2 làm nguồn trạng thái cho Dev B. Dùng trang Flask làm bản đối chiếu trong lúc Dev B nối từng màn Next.js. | Cùng một ID phiếu phải cho cùng kết quả sau F5 ở hai UI. Cách này tận dụng backend đã chạy và giúp phát hiện màn nào vẫn đang đọc mock hoặc localStorage. |
+| Giao diện khi thời gian ngắn | **Đề xuất cho một người làm.** Hoàn thiện trước đường demo đang chạy trên Flask. Khi nối từng màn Next.js, dùng API v2 làm nguồn trạng thái. | Dùng cùng kịch bản Lan – Minh để kiểm sau mỗi lần thay màn. Cùng một ID phiếu phải cho cùng kết quả sau F5 ở hai UI. |
 | Phát hiện mẫu Campaign (UC-08–10, BR-22–35) | **Đề xuất triển khai tiếp theo đúng v2.** Ghi report và job trong cùng transaction; worker so cơ chế và chứng cứ, Ops quyết định công bố. | Cùng một thủ đoạn có thể đổi tài khoản nhận. Dùng A/B khác số tài khoản để khám phá mẫu; giữ riêng C/D để kiểm khả năng khớp và loại trừ. |
-| Thứ tự đến bản nộp | **Đề xuất.** Dev B nối Case và Family vào UI ngay; Dev A làm consent + report + job; nhóm dựng URL thử sớm để kiểm từ máy khác. | URL hoạt động và vòng demo ba vai là các phụ thuộc lâu nhất. Chỉ ghi PASS sau khi chạy thực tế trên URL, ghi rõ phần mới thử local hoặc còn mock. |
+| Thứ tự đến bản nộp | **Đề xuất cho Dev A.** Kiểm luồng Case và Family đã chạy, đưa luồng đó lên URL thử sớm, sau đó hoàn thiện consent, report và job để diễn được vai vận hành. | URL hoạt động và vòng demo ba vai là các phụ thuộc lâu nhất. Chỉ ghi PASS sau khi chạy thực tế trên URL, ghi rõ phần mới thử local hoặc còn mock. |
 
 ## Thứ tự học phần đã có
 
