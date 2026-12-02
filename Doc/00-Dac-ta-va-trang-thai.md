@@ -1,0 +1,39 @@
+# Phút Một AI · Đặc tả để code và trạng thái triển khai
+
+**Cập nhật 02/12/2026.** Một người gửi tin nhắn hoặc ảnh đáng ngờ, xem lời khuyên có dẫn chứng rồi có thể nhờ đúng người thân đối chiếu. Người gửi có thêm lựa chọn góp một bản báo cáo riêng. Chuyên viên vận hành đọc các báo cáo đã được chia sẻ để xem xét và phát hành cảnh báo cộng đồng.
+
+## Nhóm đọc tài liệu nào?
+
+| Câu hỏi | Nguồn chuẩn |
+|---|---|
+| Ai dùng, được làm gì, thế nào là xong? | [Product Vision & Use Case Spec v2](Phut_Mot_AI_Product_Vision_Use_Case_Spec_v2.pdf). Trang 6–16 mô tả UC-01 đến UC-12; trang 16–22 chốt quyền, trạng thái, dữ liệu và API; trang 23–24 có F01–F15 và C01–C08. |
+| Vì sao chọn vấn đề này và demo cho ai? | [Đề xuất sản phẩm](Phut_Mot_AI_Product_Proposal_Updated.pdf), nhất là tình huống Lan và Minh. V2 là căn cứ triển khai khi proposal mô tả hẹp hơn. |
+| Frontend gửi gì, backend trả gì ở phiên bản repo này? | [API contract](../API_CONTRACT.md). Phần V2 mô tả Case và Family local. Phần V1 ghi API mà giao diện Next.js hiện còn tham chiếu. |
+| Mốc, điều kiện và bộ nộp? | [Thể lệ](the-le-cuoc-thi.pdf), điều 10 và 14. Tài liệu local ghi hạn 23:59:59 ngày 03/12/2026 GMT+7. Đối chiếu thông báo BTC khi nộp. |
+
+## Có thể demo đến đâu?
+
+| Phần | Hiện trạng trên nhánh backend | Điều kiện để nghiệm thu phần còn lại |
+|---|---|---|
+| UC-01, phân tích | Văn bản đã đi qua Gemini thật, lưu SQLite và đọc lại. Có UI báo lỗi model/quota. | Ảnh mới đi qua model thật, kiểm tra nguồn và dữ liệu thiếu; chạy bộ F01–F04 trên URL triển khai. |
+| UC-02, sửa hồ sơ | Sửa 5 trường, giữ bản gốc và các phiên bản, phát hiện tab cũ. | Bổ sung sửa nguồn chứng cứ/người bị mạo danh theo spec; kiểm lại khi nối UI chính. |
+| UC-03–06, Family | Chạy local với hai tài khoản, mã mời dùng một lần, xác nhận hai phía, phiếu 30 phút, phản hồi theo vai, thu hồi và mất hiệu lực khi sửa hồ sơ. Kịch bản hai người đã chạy trên Chrome. | Đưa account vào workspace demo biệt lập, nối giao diện sản phẩm, chạy đủ F05–F15 trên bản online. Hướng dẫn và giới hạn local ở [Bài 4](04-Family-Shield.md). |
+| UC-07–11, Campaign | Có đặc tả và UI mock v1. Backend v2 chưa chạy vòng báo cáo → worker → Ops → cảnh báo. | Từ kho rỗng dùng A/B tạo ứng viên có nguồn, Ops duyệt, C khớp, D bị loại, thu hồi có hiệu lực. Chạy C01–C08. |
+| UC-12, dữ liệu và bàn giao | Local đọc được lịch sử chi tiết và phản hồi. | Xóa nguồn và dữ liệu phụ thuộc, kiểm quyền giữa workspace, chạy benchmark, kiểm URL bằng tài khoản mới và gắn mã commit với bộ nộp. |
+
+## Quyết định cho Dev A và Dev B
+
+| Điểm cần chốt | Quyết định hoặc đề xuất | Lý do và cách kiểm chứng |
+|---|---|---|
+| Bằng chứng Family khi một người sửa số tiền (UC-02–06, BR-07–19) | **Đã triển khai local.** Phiếu chụp đúng những trường người gửi tick ở một phiên bản. Lưu `outcome` và tính `validity` riêng. | Minh có thể phủ nhận bản 1 trong khi Lan đã sửa thành bản 2. Thử sửa hồ sơ sau phản hồi: bản cũ hiện `SUPERSEDED` và còn lịch sử. |
+| Danh tính khi chưa có Supabase (UC-03–06, BR-14/38) | **Đã chọn cho local.** Tài khoản và phiên đăng nhập được kiểm ở Flask; cookie khách vẫn phục vụ Scam Journey. Khi đăng nhập lần đầu từ phiên khách, các hồ sơ thuộc phiên đó chuyển sang tài khoản vừa đăng nhập. | Hai tab dùng chung cookie sẽ đại diện cùng một người. Dùng hai trình duyệt hoặc cửa sổ ẩn danh để thử đúng hai danh tính. Trước phát hành cần chọn cơ chế Auth/DB triển khai và kiểm hai workspace riêng theo v2. |
+| Giao diện khi thời gian ngắn | **Đề xuất.** Giữ một API v2 làm nguồn trạng thái cho Dev B. Dùng trang Flask làm bản đối chiếu trong lúc Dev B nối từng màn Next.js. | Cùng một ID phiếu phải cho cùng kết quả sau F5 ở hai UI. Cách này tận dụng backend đã chạy và giúp phát hiện màn nào vẫn đang đọc mock hoặc localStorage. |
+| Phát hiện mẫu Campaign (UC-08–10, BR-22–35) | **Đề xuất triển khai tiếp theo đúng v2.** Ghi report và job trong cùng transaction; worker so cơ chế và chứng cứ, Ops quyết định công bố. | Cùng một thủ đoạn có thể đổi tài khoản nhận. Dùng A/B khác số tài khoản để khám phá mẫu; giữ riêng C/D để kiểm khả năng khớp và loại trừ. |
+| Thứ tự đến bản nộp | **Đề xuất.** Dev B nối Case và Family vào UI ngay; Dev A làm consent + report + job; nhóm dựng URL thử sớm để kiểm từ máy khác. | URL hoạt động và vòng demo ba vai là các phụ thuộc lâu nhất. Chỉ ghi PASS sau khi chạy thực tế trên URL, ghi rõ phần mới thử local hoặc còn mock. |
+
+## Thứ tự học phần đã có
+
+1. [POST và GET hồ sơ](01-Chay-luong-core.md)
+2. [Tin nhắn → Gemini → SQLite](02-Gemini-tu-nut-bam-den-SQLite.md)
+3. [PATCH và lịch sử](03-Sua-ho-so.md)
+4. [Hai tài khoản đối chiếu một phiếu](04-Family-Shield.md)

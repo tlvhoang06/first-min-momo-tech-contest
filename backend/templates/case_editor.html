@@ -1,6 +1,7 @@
 <section aria-labelledby="version-heading">
   <!-- Tiêu đề cập nhật mỗi lần đọc hoặc lưu để người dùng biết đang xem bản nào. -->
   <h3 id="version-heading">Chi tiết đối chiếu</h3>
+  <p><a id="share-family" href="/family">Xem trước phiếu gửi người thân</a></p>
   <form id="edit-case">
     <fieldset style="border:0;margin:0;padding:0;display:grid;gap:.7rem">
       <!-- Tên input trùng với trường backend để giữ đúng ý nghĩa khi gửi PATCH. -->
@@ -25,6 +26,7 @@
 
   function showCaseEditor(data) {
     editingCase = data; // Nhận dữ liệu do display chuyển tới sau khi server trả lời.
+    document.querySelector("#share-family").href = "/family?case=" + encodeURIComponent(data.case_id); // Chủ hồ sơ chọn trường chia sẻ trên trang kế tiếp.
     document.querySelector("#version-heading").textContent = "Chi tiết đối chiếu · phiên bản " + data.case_version;
     editStatus.textContent = ""; // Xóa trạng thái của lần sửa trước.
     const historyList = document.querySelector("#versions");

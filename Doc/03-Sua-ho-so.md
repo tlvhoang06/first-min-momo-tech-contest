@@ -11,12 +11,12 @@
 
 | Thứ tự | Ctrl+P trong VS Code | Dữ liệu đi đâu? |
 |---|---|---|
-| 1 | `backend/templates/case_editor.html:26` | `showCaseEditor` nhận JSON từ GET, điền `details` vào các ô và giữ số phiên bản đang xem. |
-| 2 | `backend/templates/case_editor.html:53` | Khi bấm lưu, JavaScript so giá trị trong từng ô với dữ liệu đã đọc và gom các trường khác nhau vào `changes`. |
-| 3 | `backend/templates/case_editor.html:69` | Trình duyệt gửi PATCH. Ví dụ body là `{"expected_version":1,"changes":{"amount_vnd":2000000}}`. |
-| 4 | `backend/app.py:237` | Flask vào `update_case`, kiểm tra phiên, kiểu dữ liệu rồi mở transaction ghi. Câu SELECT kiểm tra mã hồ sơ và chủ phiên. |
-| 5 | `backend/app.py:285` | Nếu đúng version, server ghi thêm một dòng vào `case_versions` rồi commit. Bản đầu vẫn đọc từ `cases`, các lần sửa nằm ở bảng mới. |
-| 6 | `backend/templates/case_editor.html:75` | Sau khi nhận JSON, JavaScript gọi `display` để cập nhật giao diện và lịch sử. Khi F5, `read_case` đọc lại các dòng đã ghi. |
+| 1 | `backend/templates/case_editor.html:27` | `showCaseEditor` nhận JSON từ GET, điền `details` vào các ô và giữ số phiên bản đang xem. |
+| 2 | `backend/templates/case_editor.html:55` | Khi bấm lưu, JavaScript so giá trị trong từng ô với dữ liệu đã đọc và gom các trường khác nhau vào `changes`. |
+| 3 | `backend/templates/case_editor.html:71` | Trình duyệt gửi PATCH. Ví dụ body là `{"expected_version":1,"changes":{"amount_vnd":2000000}}`. |
+| 4 | `backend/app.py:245` | Flask vào `update_case`, kiểm tra phiên, kiểu dữ liệu rồi mở transaction ghi. Câu SELECT kiểm tra mã hồ sơ và chủ phiên. |
+| 5 | `backend/app.py:293` | Nếu đúng version, server ghi thêm một dòng vào `case_versions` rồi commit. Bản đầu vẫn đọc từ `cases`, các lần sửa nằm ở bảng mới. |
+| 6 | `backend/templates/case_editor.html:77` | Sau khi nhận JSON, JavaScript gọi `display` để cập nhật giao diện và lịch sử. Khi F5, `read_case` đọc lại các dòng đã ghi. |
 
 **Vì sao Update lại dùng INSERT?** Với người dùng, PATCH cập nhật hồ sơ. Với SQLite, ta giữ lịch sử bằng cách thêm một dòng cho mỗi phiên bản. Tin “chuyển 20 triệu” vẫn là bằng chứng ban đầu; số tiền 2 triệu là thông tin do người dùng đối chiếu và sửa. Gemini chỉ được gọi ở lần phân tích, nên phần hướng dẫn AI trên trang vẫn gắn với tin gốc.
 

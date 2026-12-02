@@ -30,12 +30,12 @@ Trong VS Code, nhấn **Ctrl+P**, dán một vị trí trong bảng rồi Enter.
 |---|---|---|
 | Cấu hình | `backend/start_gemini.py` · `main` → `list_models` | Terminal nhận key ẩn. Python hỏi Google danh sách model; sau khi bạn chọn, Python khởi động `app.py`. |
 | 1 | `backend/templates/case.html:112` → dòng 135 | Bấm nút kích hoạt `submit`. JavaScript lấy route từ nút, đóng gói tin thành JSON rồi `await fetch` để đợi Flask. |
-| 2 | `backend/app.py:159` → dòng 209 | Flask gọi `create_case`. Với lần gửi mới hợp lệ tới route kết thúc bằng `/analyze`, Python gọi `analyze_text(text)`. |
+| 2 | `backend/app.py:167` → dòng 217 | Flask gọi `create_case`. Với lần gửi mới hợp lệ tới route kết thúc bằng `/analyze`, Python gọi `analyze_text(text)`. |
 | 3 | `backend/analyze.py:54` → dòng 73 | Python lấy key và model từ môi trường. Nó gửi một POST thứ hai qua HTTPS đến Google, kèm tin gốc, hướng dẫn phân tích và mẫu cấu trúc JSON mong muốn. |
 | 4 | `backend/analyze.py:83` → dòng 103 | Python kiểm tra HTTP, đọc JSON, đối chiếu cấu trúc và câu trích với nguồn, rồi `return result`. Đến đây mới có kết quả trong bộ nhớ. |
-| 5 | `backend/app.py:209` → dòng 217 → dòng 221 | Quay lại đúng dòng gọi hàm. `json.dumps` biến kết quả thành chuỗi. `INSERT` thêm hồ sơ, `commit()` xác nhận ghi xuống SQLite. |
-| 6 | `backend/app.py:223` → `backend/templates/case.html:144` | Flask trả JSON và `201`. JavaScript đang đợi được chạy tiếp, lưu ID vào URL rồi gọi `display` để hiện kết quả. |
-| 7 | `backend/app.py:137` · `read_case` | Khi F5, Flask dùng `SELECT` tìm đúng mã và chủ phiên. `case_response` đọc chuỗi JSON đã lưu để trả kết quả về trang. |
+| 5 | `backend/app.py:217` → dòng 225 → dòng 229 | Quay lại đúng dòng gọi hàm. `json.dumps` biến kết quả thành chuỗi. `INSERT` thêm hồ sơ, `commit()` xác nhận ghi xuống SQLite. |
+| 6 | `backend/app.py:231` → `backend/templates/case.html:144` | Flask trả JSON và `201`. JavaScript đang đợi được chạy tiếp, lưu ID vào URL rồi gọi `display` để hiện kết quả. |
+| 7 | `backend/app.py:145` · `read_case` | Khi F5, Flask dùng `SELECT` tìm đúng mã và chủ phiên. `case_response` đọc chuỗi JSON đã lưu để trả kết quả về trang. |
 
 ## D. Xem tận mắt dòng đã ghi
 

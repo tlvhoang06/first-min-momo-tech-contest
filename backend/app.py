@@ -29,6 +29,7 @@ from jsonschema import ValidationError
 
 # Nạp hàm phân tích; hàm này chỉ chạy khi được gọi trong create_case.
 from analyze import analyze_text, analysis_error_message
+from family import init_family, register_family, signed_in_name  # Dùng cùng danh tính cho hồ sơ và phiếu.
 
 # Tạo ứng dụng và để Flask tìm thư mục templates cạnh file này.
 app = Flask(__name__)
@@ -55,14 +56,15 @@ def init_db():
             case_id TEXT NOT NULL REFERENCES cases(id), version INTEGER NOT NULL,
             details TEXT NOT NULL, changed_fields TEXT NOT NULL,
             PRIMARY KEY(case_id, version))""")
+        init_family(db)  # Tạo bảng tài khoản, liên kết và phiếu trên cả DB cũ.
         # Hoàn tất phần khởi tạo trước khi server nhận request.
         db.commit()
 
 
 # Dùng chung cho cả nhánh thành công và nhánh lỗi.
-def reply(status, **body):
+def reply(http_status, **body):
     # Ghép các trường body với mã request và giờ server. Flask nhận cặp (JSON, mã HTTP).
-    return jsonify(request_id=str(uuid4()), server_time=datetime.now(timezone.utc).isoformat(), **body), status
+    return jsonify(request_id=str(uuid4()), server_time=datetime.now(timezone.utc).isoformat(), **body), http_status
 
 
 # Gói lỗi theo cùng cấu trúc để JavaScript có thể đọc data.error.message.
@@ -73,6 +75,12 @@ def error(status, code, message):
 
 # Tìm chủ hồ sơ dựa trên cookie trình duyệt tự gửi kèm request.
 def owner_id():
+    if request.cookies.get("firstmin_family"):
+        # Tài khoản đăng nhập lại ở trình duyệt khác vẫn đọc được hồ sơ của chính mình.
+        with closing(sqlite3.connect(database)) as db:
+            name = signed_in_name(db)
+        if name:
+            return "family:" + name
     # Đọc cookie, dùng chuỗi rỗng nếu trình duyệt chưa có phiên.
     cookie = request.cookies.get("firstmin_local", "")
     # Chỉ nhận mã gồm đúng 64 ký tự hex viết thường.
@@ -288,6 +296,8 @@ def update_case(case_id):
 
 
 # Sau khi nạp các định nghĩa ở trên, chạy khối này nếu mở trực tiếp app.py.
+register_family(app, lambda: database, owner_id, reply, error)  # Dùng file DB hiện hành kể cả lúc test.
+
 if __name__ == "__main__":
     # Chuẩn bị bảng trước khi nhận request đầu tiên.
     init_db()

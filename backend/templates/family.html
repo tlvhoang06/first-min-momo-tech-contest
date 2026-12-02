@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Người thân · Phút Một</title>
+<style>
+  * { box-sizing:border-box } body { margin:0; background:#f4f6f4; color:#18372f; font:17px/1.55 system-ui,sans-serif }
+  main { max-width:46rem; margin:2rem auto; padding:0 1rem } section,article { background:white; border:1px solid #cbd8d1; border-radius:12px; padding:1rem; margin:1rem 0 }
+  fieldset { margin:.8rem 0; border:1px solid #cbd8d1 } label { display:block; margin:.45rem 0 } input:not([type=checkbox]),select,textarea { max-width:100%; padding:.4rem; font:inherit }
+  button { margin:.3rem 0; padding:.45rem .85rem; background:#215543; color:white; border:0; border-radius:5px; font:inherit; cursor:pointer }
+  button:disabled { opacity:.5 } output { display:block; overflow-wrap:anywhere } [role=status] { color:#6a340c } small { color:#435c52 }
+</style>
+<main>
+<a href="{{ '/?case=' ~ case_id if case_id else '/' }}">← Quay lại hồ sơ</a>
+<h1>Người thân</h1>
+{% if not user %}
+<section><h2>Đăng nhập để xác minh</h2>
+<p>Hồ sơ của phiên khách này sẽ được gắn vào tài khoản bạn đăng nhập. Dùng một cửa sổ riêng tư cho người thân khi thử trên cùng máy.</p>
+<form data-api="/api/family/session">
+  <label>Tên tài khoản <input name="name" required maxlength="60" autocomplete="username"></label>
+  <label>Mật khẩu <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label>
+  <button name="action" value="login">Đăng nhập</button> <button name="action" value="register">Tạo tài khoản</button>
+  <output role="status"></output>
+</form></section>
+{% else %}
+<form data-api="/api/family/logout"><strong>{{user}}</strong> <button>Đăng xuất</button><output role="status"></output></form>
+<section><h2>Liên kết tin cậy</h2>
+<form data-api="/api/trusted-links"><label>Tên tài khoản người thân <input name="recipient" required></label>
+<button name="action" value="invite">Tạo mã mời</button><output role="status"></output></form>
+<form data-api="/api/trusted-links"><label>Mã nhận qua kênh quen thuộc <input name="code" required autocomplete="off"></label>
+<button name="action" value="accept">Nhận lời mời</button><output role="status"></output></form>
+{% for link in links %}
+<article><strong>{{link.recipient if link.sender==user else link.sender}}</strong> · {{link.status}}
+<form data-api="/api/trusted-links"><input type="hidden" name="id" value="{{link.id}}">
+{% if link.status=='ACCEPTED' and not (link.sender_ok if link.sender==user else link.recipient_ok) %}
+<button name="action" value="confirm">Tôi đã đối chiếu đúng người qua kênh quen thuộc</button>
+{% endif %}{% if link.status!='REVOKED' %}<button name="action" value="revoke">Hủy liên kết</button>{% endif %}
+<output role="status"></output></form></article>{% endfor %}
+<a href="">Tải lại trạng thái liên kết</a></section>
+{% if case %}
+<section><h2>Xem trước phiếu · hồ sơ bản {{case.version}}</h2>
+<form data-api="/api/verifications">
+  <label>Gửi đến <select name="link_id" required><option value="">Chọn người đã liên kết</option>
+  {% for link in links if link.status=='ACTIVE' %}{% set peer=link.recipient if link.sender==user else link.sender %}
+  <option value="{{link.id}}" data-peer="{{peer}}">{{peer}} · {{link.id[:8]}}</option>{% endfor %}</select></label>
+  <label><input type="checkbox" name="is_claimed"> Người nhận chính là người được tin nhắn nhắc đến. Bỏ trống để xin ý kiến hỗ trợ.</label>
+  <fieldset><legend>Chọn những chi tiết sẽ gửi</legend>
+    {% for key,label in labels.items() %}<label><input type="checkbox" name="shared_fields" value="{{key}}"> {{label}} · {{case.details[key] if case.details[key] is not none else 'Chưa rõ'}}</label>{% endfor %}
+  </fieldset>
+  <details><summary>Xem tin nguồn để chọn câu trích</summary><p>{{case.text}}</p></details>
+  <label>Trích đoạn muốn chia sẻ (tùy chọn) <textarea name="excerpt" maxlength="500"></textarea></label>
+  <p><small>Phiếu có hiệu lực 30 phút. Người nhận thấy các ô đã chọn và câu trích bạn nhập.</small></p>
+  <button>Gửi phiếu xác minh</button><output role="status"></output>
+</form></section>
+{% elif case_id %}<p>Phiên này chưa mở được hồ sơ đã chọn.</p>{% endif %}
+<section><h2>Phiếu đã gửi và nhận</h2><p id="updates" role="status"></p>
+{% for v in tickets %}
+<article data-ticket="{{v.id}}" data-validity="{{v.validity}}">
+<h3>{{v.sender}} → {{v.recipient}} · bản {{v.case_version}}</h3>
+<p>{{'Người được nhắc đến' if v.mode=='CLAIMED_PERSON' else 'Người hỗ trợ'}} · <b>{{v.validity}}</b></p>
+<p>Hạn phản hồi: <time data-unix="{{v.expires_at}}"></time></p>
+{% for k,value in v.snapshot.items() %}<div>{{labels.get(k,'Trích đoạn')}} · {{value if value is not none else 'Chưa rõ'}}</div>{% endfor %}
+{% if v.outcome %}<p><strong>Phản hồi của {{v.recipient}}:</strong> {{outcomes[v.outcome]}} · <time data-unix="{{v.answered_at}}"></time></p>
+{% if v.note %}<p>{{v.note}}</p>{% endif %}{% if v.independent_check_method %}<p>Đối chiếu qua {{v.independent_check_method}}</p>{% endif %}
+{% if v.validity!='RESPONDED' %}<p>Phản hồi nằm trong lịch sử của bản {{v.case_version}}.</p>{% endif %}{% endif %}
+{% if v.recipient==user and v.validity=='PENDING' %}
+<form data-api="/api/verifications/{{v.id}}/response">
+  <label>Phản hồi <select name="outcome" required><option value="">Chọn kết quả</option>
+  {% for k in (['DENIED','MISMATCH','UNCLEAR','MATCHED'] if v.mode=='CLAIMED_PERSON' else ['ADVICE_ONLY','UNCLEAR']) %}
+  <option value="{{k}}">{{outcomes[k]}}</option>{% endfor %}</select></label>
+  <div class="match-fields" hidden>
+  <label>Cách đối chiếu độc lập <input name="independent_check_method" maxlength="500" placeholder="Ví dụ: gọi số đã lưu"></label>
+  {% for k in ['requested_action','amount_vnd','bank_code','account_number'] %}<label><input type="checkbox" name="checked_fields" value="{{k}}"> Đã đối chiếu {{labels[k]}}</label>{% endfor %}
+  </div>
+  <label>Ghi chú điều đã kiểm tra <textarea name="note" maxlength="500"></textarea></label>
+  <button>Ghi phản hồi</button><output role="status"></output>
+</form>{% endif %}
+{% if v.sender==user and v.validity in ['PENDING','RESPONDED'] %}
+<form data-api="/api/verifications/{{v.id}}/revoke"><button>Thu hồi phiếu</button><output role="status"></output></form>{% endif %}
+</article>{% else %}<p>Chưa có phiếu trong tài khoản này.</p>{% endfor %}
+<a href="">Tải lại hộp phiếu</a></section>
+{% endif %}
+</main>
+<script>
+// Hiển thị hạn và giờ trả lời theo múi giờ trên máy người xem.
+for (const stamp of document.querySelectorAll("time[data-unix]")) stamp.textContent = new Date(Number(stamp.dataset.unix)*1000).toLocaleString("vi-VN");
+// Chỉ hỏi bằng chứng đối chiếu khi người nhận muốn xác nhận các chi tiết khớp.
+for (const select of document.querySelectorAll("select[name=outcome]")) {
+  select.onchange = () => { select.form.querySelector(".match-fields").hidden = select.value !== "MATCHED"; };
+}
+// Mỗi form gửi tới đúng route ghi trong data-api rồi tải lại trạng thái do server quyết định.
+for (const form of document.querySelectorAll("form[data-api]")) {
+  form.onsubmit = async event => {
+    event.preventDefault(); // Chuyển form thành JSON, cookie phiên tự đi cùng request.
+    const button = event.submitter;
+    const fields = new FormData(form);
+    const body = Object.fromEntries(fields);
+    if (button.name) body[button.name] = button.value; // Phân biệt mời, chấp nhận và xác nhận.
+    const headers = {"Content-Type":"application/json"};
+    if (form.dataset.api === "/api/verifications") {
+      body.case_id = {{case_id|tojson}}; // ID và version lấy từ bản xem trước phía server.
+      body.case_version = {{(case.version if case else none)|tojson}};
+      body.shared_fields = fields.getAll("shared_fields"); // Chỉ gửi các ô chủ động tick.
+      body.claimed_person = body.is_claimed ? form.elements.link_id.selectedOptions[0].dataset.peer : null;
+      delete body.is_claimed;
+      const payload = JSON.stringify(body); // Giữ key nếu thử lại cùng nội dung sau lỗi mạng.
+      if (form.dataset.payload !== payload) { form.dataset.payload = payload; form.dataset.key = crypto.randomUUID(); }
+      headers["Idempotency-Key"] = form.dataset.key;
+    }
+    if (form.dataset.api.endsWith("/response")) {
+      body.checked_fields = body.outcome === "MATCHED" ? fields.getAll("checked_fields") : [];
+      if (body.outcome !== "MATCHED") body.independent_check_method = "";
+    }
+    button.disabled = true; // Tránh bấm lại trong lúc chờ.
+    const output = form.querySelector("output");
+    try {
+      const response = await fetch(form.dataset.api,{method:"POST",headers,body:JSON.stringify(body)});
+      const data = await response.json(); // Lỗi nghiệp vụ được trả kèm lời giải thích tiếng Việt.
+      if (!response.ok) throw new Error(data.error.message);
+      if (data.invite_code) output.textContent = "Chuyển mã qua số liên hệ đã biết: " + data.invite_code;
+      else location.reload(); // Sau chuyển trạng thái, server gửi lại đúng các thao tác còn hiệu lực.
+    } catch (err) { output.textContent = err.message; }
+    finally { button.disabled = false; }
+  };
+}
+{% if user %}
+// So sánh hộp phiếu với server khi tab mở, giữ form người dùng đang nhập.
+async function refreshStatus() {
+  if (document.hidden) return;
+  const status = document.querySelector("#updates");
+  try {
+    const response = await fetch("/api/verifications");
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    const seen = new Map([...document.querySelectorAll("[data-ticket]")].map(el => [el.dataset.ticket,el]));
+    const changed = data.verifications.some(v => seen.get(v.id)?.dataset.validity !== v.validity);
+    status.textContent = changed ? "Có cập nhật. Bấm Tải lại hộp phiếu để xem." : "";
+    for (const v of data.verifications) {
+      // Trạng thái cũ trên tab hết hiệu lực ngay khi máy chủ báo thay đổi.
+      const card = seen.get(v.id);
+      if (card && card.dataset.validity !== v.validity) {
+        card.querySelector("b").textContent = v.validity;
+        for (const btn of card.querySelectorAll("button")) btn.disabled = true;
+      }
+    }
+  } catch { status.textContent = "Chưa cập nhật được hiệu lực. Kiểm tra mạng rồi tải lại."; }
+}
+setInterval(refreshStatus,3000); // Kiểm tra định kỳ khi trang còn mở.
+window.addEventListener("focus",refreshStatus); // Kiểm tra sớm khi quay lại trang.
+{% endif %}
+</script></html>

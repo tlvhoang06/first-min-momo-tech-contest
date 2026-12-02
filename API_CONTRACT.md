@@ -92,6 +92,39 @@ Ví dụ lỗi khi gửi văn bản trống, HTTP `422`:
 
 Server giới hạn key theo người dùng, workspace và route. Cùng key và payload chỉ tạo tối đa một hồ sơ, kể cả khi hai request đến đồng thời. Nếu lần trước thành công, trả lại kết quả đã ghi. Nếu AI lỗi tạm thời, cùng key được thử lại trên cùng thao tác.
 
+## V2 · Family Shield local (UC-03–06)
+
+Family dùng cookie HttpOnly do Flask cấp khi đăng nhập. Mở `/family` để quản lý liên kết và hộp phiếu. Mở `/family?case={case_id}` từ hồ sơ để xem trước phần chia sẻ. Tên tài khoản được trim và casefold. Tài khoản bền qua lần khởi động lại; phiên tài khoản hết hạn sau 24 giờ. Một DB local là một môi trường.
+
+| Route | Request / kết quả chính |
+|---|---|
+| POST /api/family/session | `{action:"register" hoặc "login",name,password}`. 200 và cookie. Đăng nhập từ khách chuyển hồ sơ của chính cookie khách sang tài khoản. |
+| POST /api/family/logout | `{}`. Hủy session tại server. |
+| GET /api/trusted-links | `links[]` của tài khoản hiện tại. |
+| POST /api/trusted-links | `{"action":"invite","recipient":"minh"}` → 201 với `id,invite_code,status`. Accept dùng `action:"accept",code`; confirm và revoke dùng `action,id`. Mã mời 30 phút, một lần, đúng tài khoản nhận. Hai phía confirm mới ACTIVE. |
+| POST /api/verifications | Header `Idempotency-Key` là UUID. Body ví dụ bên dưới. 201 với `verification`; retry cùng thao tác trả 200, key cũ khác payload trả 409. |
+| GET /api/verifications | `verifications[]` gồm phiếu đã gửi và nhận. |
+| GET /api/verifications/{id} | `verification` của sender/recipient; phiên thứ ba nhận 404. |
+| POST /api/verifications/{id}/response | `{"outcome":"DENIED","note":"Mẹ gọi đúng số của con nhé"}`. Phản hồi trùng hoàn toàn trên phiếu còn RESPONDED trả lại dữ liệu đã ghi. |
+| POST /api/verifications/{id}/revoke | Chủ gửi `{}`. Server trả hiệu lực REVOKED; dữ liệu trả lời trước đó còn trong lịch sử. |
+
+Ví dụ gửi phiếu sau khi có link ACTIVE:
+
+```json
+{
+  "case_id": "id-ho-so",
+  "case_version": 2,
+  "link_id": "id-lien-ket",
+  "claimed_person": "minh",
+  "shared_fields": ["requested_action", "amount_vnd"],
+  "excerpt": ""
+}
+```
+
+Server xác định recipient từ đầu còn lại của link. Khi người gửi chỉ định chính tài khoản đó ở `claimed_person`, mode là `CLAIMED_PERSON`; còn lại là `SUPPORTER`. Excerpt phải trùng tin nguồn, tối đa 500 ký tự. Mỗi phiếu trả `id,case_version,sender,recipient,mode,snapshot,validity,outcome,note,checked_fields,independent_check_method,answered_at,expires_at`. Hai trường thời gian là Unix seconds; `answered_at` có thể null. `server_time` trong envelope theo ISO 8601.
+
+Outcome cho CLAIMED_PERSON gồm DENIED/MISMATCH/MATCHED/UNCLEAR. SUPPORTER dùng ADVICE_ONLY/UNCLEAR. PATCH hồ sơ sang bản mới làm hiệu lực phiếu cũ thành SUPERSEDED khi đọc/trả lời. TTL hết trả 410; xung đột version/phiếu đã đóng trả 409; sai outcome hoặc thiếu bằng chứng cho MATCHED trả 422. Lý do và cách tự test nằm trong [Bài 4](Doc/04-Family-Shield.md).
+
 ## V1 · Contract mà frontend hiện tham chiếu
 
 Khi bật gọi API thật trong client v1, frontend dùng `NEXT_PUBLIC_API_BASE_URL` với các route bên dưới. Các ví dụ v1 cũng phục vụ chế độ mock trong quá trình chuyển sang v2.
