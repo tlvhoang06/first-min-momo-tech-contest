@@ -1,24 +1,3 @@
-<section aria-labelledby="version-heading">
-  <!-- Tiêu đề cập nhật mỗi lần đọc hoặc lưu để người dùng biết đang xem bản nào. -->
-  <h3 id="version-heading">Chi tiết đối chiếu</h3>
-  <p><a id="share-family" href="/family">Xem trước phiếu gửi người thân</a></p>
-  <form id="edit-case">
-    <fieldset style="border:0;margin:0;padding:0;display:grid;gap:.7rem">
-      <!-- Tên input trùng với trường backend để giữ đúng ý nghĩa khi gửi PATCH. -->
-      <label>Người tự xưng <input name="claimed_actor" maxlength="500"></label>
-      <label>Hành động được yêu cầu <input name="requested_action" maxlength="500"></label>
-      <label>Số tiền (VND) <input name="amount_vnd" type="number" min="0" step="1" max="9007199254740991"></label>
-      <label>Ngân hàng <input name="bank_code" maxlength="500"></label>
-      <!-- Số tài khoản là chuỗi để giữ được số 0 đầu. -->
-      <label>Số tài khoản <input name="account_number" maxlength="500"></label>
-      <button type="submit">Lưu chi tiết đã sửa</button>
-    </fieldset>
-  </form>
-  <p id="edit-status" role="status"></p>
-  <!-- Lịch sử giải thích giá trị nào do người dùng đã thay đổi trong từng bản. -->
-  <details><summary>Lịch sử phiên bản</summary><ol id="versions"></ol></details>
-</section>
-<script>
   // Form này nằm trong thẻ kết quả, tách khỏi form gửi tin cho Gemini.
   const editor = document.querySelector("#edit-case");
   const editStatus = document.querySelector("#edit-status"); // Báo lưu thành công hoặc lý do lỗi.
@@ -27,7 +6,7 @@
   function showCaseEditor(data) {
     editingCase = data; // Nhận dữ liệu do display chuyển tới sau khi server trả lời.
     document.querySelector("#share-family").href = "/family?case=" + encodeURIComponent(data.case_id); // Chủ hồ sơ chọn trường chia sẻ trên trang kế tiếp.
-    document.querySelector("#version-heading").textContent = "Chi tiết đối chiếu · phiên bản " + data.case_version;
+    document.querySelector("#version-heading").textContent = "Sửa chi tiết · phiên bản " + data.case_version; // Lan mở mục này khi muốn sửa bản đang xem.
     editStatus.textContent = ""; // Xóa trạng thái của lần sửa trước.
     const historyList = document.querySelector("#versions");
     historyList.replaceChildren(); // Dựng lịch sử từ các bản đã lưu trên server.
@@ -83,4 +62,3 @@
       for (const button of form.querySelectorAll("button")) button.disabled = false;
     }
   });
-</script>

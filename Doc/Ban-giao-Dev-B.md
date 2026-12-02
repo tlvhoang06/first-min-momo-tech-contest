@@ -2,6 +2,10 @@
 
 Hiện Dev A phụ trách cả hai phía. Để tự đóng vai Lan và Minh trên cùng máy, dùng [kịch bản test với hai tài khoản demo](05-Tu-test-Lan-va-Minh.md). Khi chỉnh giao diện Case và Family, đối chiếu với [ba landing page và thứ tự ưu tiên cho bản nộp](06-Tham-khao-UX.md).
 
+## Màn Lan trên cổng 5051
+
+Trang kiểm tra mới dùng cùng API và cookie của Family. Nút **Hỏi người thân** dẫn tới trang xem trước với đúng mã hồ sơ. Lời khuyên và trích đoạn mang dữ liệu của lần phân tích gốc. Các chi tiết đối chiếu mang phiên bản mới nhất đã lưu. [Cách test và đánh giá hành trình của Lan](07-Man-Lan-va-kiem-chung-san-pham.md)
+
 ## Mốc hiện tại · Family Shield chạy local
 
 Đọc [bản đồ đặc tả và trạng thái](00-Dac-ta-va-trang-thai.md) trước khi nối màn mới. S03 dùng `/api/trusted-links`; S04 gửi `case_version`, người được nhắc đến và danh sách trường được chia sẻ; S05 đọc `/api/verifications`. Hiển thị cả validity, outcome và thời điểm, kể cả khi người dùng mở lại phiếu sau khi hồ sơ đã sửa. Sau khi nhận 409/410, tải lại từ server. Dùng [API v2](../API_CONTRACT.md) và [kịch bản hai cửa sổ](04-Family-Shield.md) để đối chiếu với trang Flask. Family local sử dụng cookie cùng origin. Giao diện Next.js v1 hiện còn mock; phần triển khai cần thống nhất cùng origin/proxy và workspace trước khi demo online.
@@ -24,7 +28,7 @@ Ngày 02/12, một lần POST qua Gemini thật đã trả 201 cho tin giả l�
 
 ## Bản local đã chạy · Trang thử cùng origin
 
-Bắt đầu bằng [bài thực hành POST và GET](01-Chay-luong-core.md). Chạy `python backend/app.py`, mở http://127.0.0.1:5050 và dùng nút **Lưu trên máy**. Dev B có thể quan sát request thật trong Network để chuẩn bị màn hình. API local dùng cookie HttpOnly do trang chủ cấp và SQLite. Phần tích hợp Next.js với Supabase Bearer/workspace nằm ở bước sau. Nút Gemini cần cấu hình model và khóa tại server. Luồng lưu/đọc local đã được kiểm tra độc lập với dịch vụ AI.
+Bắt đầu bằng [bài thực hành POST và GET](01-Chay-luong-core.md). Chạy `python backend/app.py`, mở http://127.0.0.1:5050 và dùng nút **Lưu bản nháp**. Dev B có thể quan sát request thật trong Network để chuẩn bị màn hình. API local dùng cookie HttpOnly do trang chủ cấp và SQLite. Phần tích hợp Next.js với Supabase Bearer/workspace nằm ở bước sau. Nút Gemini cần cấu hình model và khóa tại server. Luồng lưu/đọc local đã được kiểm tra độc lập với dịch vụ AI.
 
 ## 01/12/2026 · UC-01 · Phân tích văn bản và mở lại hồ sơ
 

@@ -17,9 +17,9 @@ Bạn đã biết `POST` tạo hồ sơ và `GET` đọc lại. Bài này thêm 
 
 1. Mở trang ở bước A8. Bấm **F12 → Network**, bật **Preserve log** rồi chọn **Fetch/XHR**.
 2. Nhập tin giả lập **Mẹ chuyển giúp con 20 triệu, đừng gọi lại.**
-3. Bấm **Gửi Gemini phân tích và lưu** một lần. Trong Network, chọn request `analyze`. **Payload** là JSON mà trình duyệt gửi cho Python. Lời gọi từ Python tới Google diễn ra phía server.
+3. Bấm **Phân tích tin nhắn** một lần. Trong Network, chọn request `analyze`. **Payload** là JSON mà trình duyệt gửi cho Python. Lời gọi từ Python tới Google diễn ra phía server.
 4. Nếu thành công lần đầu, **Response** có HTTP `201`, `state="ANALYZED"`, một `case_id` và đối tượng `analysis`. Ghi lại `case_id`.
-5. Mở **Xem dữ liệu server trả về**. Tự đối chiếu `amount_vnd` với “20 triệu”, `bank_code` và `account_number` với phần thông tin còn thiếu. Đọc từng `evidence[].quote` trong tin gốc, rồi xem `next_action` có giúp người nhận kiểm chứng yêu cầu không. Đây là tiêu chí kiểm tra chất lượng, còn câu chữ thực tế tùy model.
+5. Mở **Chi tiết kỹ thuật**. Tự đối chiếu `amount_vnd` với “20 triệu”, `bank_code` và `account_number` với phần thông tin còn thiếu. Đọc từng `evidence[].quote` trong tin gốc, rồi xem `next_action` có giúp người nhận kiểm chứng yêu cầu không. Đây là tiêu chí kiểm tra chất lượng, còn câu chữ thực tế tùy model.
 6. Bấm **F5**. Tìm **GET /api/cases/{id}** trong Network. Kiểm tra cùng ID, cùng kết quả và HTTP `200`. Backend đang đọc dữ liệu đã lưu.
 
 ## C. Đọc code đúng thứ tự thực thi
@@ -29,12 +29,12 @@ Trong VS Code, nhấn **Ctrl+P**, dán một vị trí trong bảng rồi Enter.
 | Lượt | Vị trí | Ai chuyển cho ai? |
 |---|---|---|
 | Cấu hình | `backend/start_gemini.py` · `main` → `list_models` | Terminal nhận key ẩn. Python hỏi Google danh sách model; sau khi bạn chọn, Python khởi động `app.py`. |
-| 1 | `backend/templates/case.html:112` → dòng 135 | Bấm nút kích hoạt `submit`. JavaScript lấy route từ nút, đóng gói tin thành JSON rồi `await fetch` để đợi Flask. |
+| 1 | `backend/static/lan.js:84` → dòng 103 | Bấm nút kích hoạt `submit`. JavaScript lấy route từ nút, đóng gói tin thành JSON rồi `await fetch` để đợi Flask. |
 | 2 | `backend/app.py:167` → dòng 217 | Flask gọi `create_case`. Với lần gửi mới hợp lệ tới route kết thúc bằng `/analyze`, Python gọi `analyze_text(text)`. |
 | 3 | `backend/analyze.py:54` → dòng 73 | Python lấy key và model từ môi trường. Nó gửi một POST thứ hai qua HTTPS đến Google, kèm tin gốc, hướng dẫn phân tích và mẫu cấu trúc JSON mong muốn. |
 | 4 | `backend/analyze.py:83` → dòng 103 | Python kiểm tra HTTP, đọc JSON, đối chiếu cấu trúc và câu trích với nguồn, rồi `return result`. Đến đây mới có kết quả trong bộ nhớ. |
 | 5 | `backend/app.py:217` → dòng 225 → dòng 229 | Quay lại đúng dòng gọi hàm. `json.dumps` biến kết quả thành chuỗi. `INSERT` thêm hồ sơ, `commit()` xác nhận ghi xuống SQLite. |
-| 6 | `backend/app.py:231` → `backend/templates/case.html:144` | Flask trả JSON và `201`. JavaScript đang đợi được chạy tiếp, lưu ID vào URL rồi gọi `display` để hiện kết quả. |
+| 6 | `backend/app.py:231` → `backend/static/lan.js:108` | Flask trả JSON và `201`. JavaScript đang đợi được chạy tiếp, lưu ID vào URL rồi gọi `display` để hiện kết quả. |
 | 7 | `backend/app.py:145` · `read_case` | Khi F5, Flask dùng `SELECT` tìm đúng mã và chủ phiên. `case_response` đọc chuỗi JSON đã lưu để trả kết quả về trang. |
 
 ## D. Xem tận mắt dòng đã ghi
@@ -78,6 +78,6 @@ exit()  # Quay về PowerShell.
 | UI báo thiếu key/model | Trang đang gọi một server chưa có cấu hình Gemini. Khởi động bằng launcher và dùng đúng cổng của nó. |
 | UI hiện `Gemini HTTP 429`, `403` hoặc `400` | 429: xem quota/hạn mức theo model. 403: xem quyền key/project. 400: kiểm tra cấu hình key và khả năng trả JSON schema của model. Danh sách model hiện ra chỉ xác nhận bước liệt kê đã thành công. |
 | UI báo câu trích sai nguồn, thiếu bằng chứng hoặc sai cấu trúc | Google đã trả lời nhưng bước kiểm tra kết quả thất bại. Tin vẫn nằm trong ô nhập để thử lại; backend dừng ở `create_case` trước `INSERT`. |
-| HTTP 201 nhưng `state=DRAFT` | Xem route trong Network. Nút **Lưu trên máy** gửi tới `/api/cases`. Nút Gemini gửi tới `/api/cases/analyze`. |
+| HTTP 201 nhưng `state=DRAFT` | Xem route trong Network. Nút **Lưu bản nháp** gửi tới `/api/cases`. Nút Gemini gửi tới `/api/cases/analyze`. |
 
 **Kiểm tra ngày 02/12/2026:** Sau hai lượt Gemini trả 503, một lượt phân tích thật với tin giả lập “Chuyển tôi 20 triệu” đã trả POST 201. Truy vấn SQLite theo đúng ID trong ảnh đã tìm thấy route `/api/cases/analyze`, số tiền `20000000`, ngân hàng và tài khoản đều `null`, trạng thái dữ kiện `INCOMPLETE`. Bước tự kiểm tra trên phiên trình duyệt đã tạo hồ sơ: giữ server chạy, bấm F5, đối chiếu mã ở dòng GET 200 với mã POST 201 trước đó. Luồng GET cũng đã được kiểm tra riêng với dữ liệu mô phỏng.

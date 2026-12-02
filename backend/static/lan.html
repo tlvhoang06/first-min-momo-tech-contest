@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm tra tin nhắn · Phút Một</title>
+  <link rel="stylesheet" href="/static/lan.css">
+  <!-- defer cho trình duyệt đọc xong HTML trước khi gắn sự kiện vào form. -->
+  <script src="/static/case-editor.js" defer></script>
+  <script src="/static/lan.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="?" aria-label="Phút Một, mở trang kiểm tra mới"><span class="clock" aria-hidden="true"></span>Phút Một</a>
+    <a href="/family">Người thân <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <h1>Kiểm tra tin nhắn<br><em>đáng ngờ</em></h1>
+    <p class="intro">Ai đó đang giục bạn chuyển tiền? Dán tin nhắn để xem chi tiết nào cần đối chiếu trước khi trả lời.</p>
+    <form id="form" class="composer">
+      <label for="message">Nội dung tin nhắn</label>
+      <textarea id="message" rows="4" maxlength="8000" required placeholder="Dán tin nhắn bạn nhận được vào đây…" aria-describedby="sharing"></textarea>
+      <p id="sharing">Khi bạn bấm phân tích, nội dung sẽ được gửi tới Gemini. Bản nháp chỉ lưu trên máy chủ của ứng dụng.</p>
+      <div class="actions">
+        <button class="primary" id="analyze" value="/api/cases/analyze" disabled>Phân tích tin nhắn</button>
+        <button class="secondary" value="/api/cases" disabled>Lưu bản nháp</button>
+      </div>
+      <p role="status" id="status"></p>
+      <details id="failure" hidden><summary>Chi tiết lỗi</summary><p id="failure-message"></p></details>
+    </form>
+
+    <!-- Cả hồ sơ cũ, bản nháp và kết quả AI đều được đọc qua cùng các trường của API. -->
+    <article id="result" hidden aria-labelledby="result-title">
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="action" class="advice"></p>
+      <section id="reasoning" hidden>
+        <h3>Dấu hiệu trong tin gốc</h3>
+        <p id="signal"></p>
+        <div id="evidence"></div>
+        <p id="question"></p>
+      </section>
+      <section aria-labelledby="facts-heading">
+        <h3 id="facts-heading">Chi tiết cần đối chiếu</h3>
+        <dl id="facts"></dl>
+      </section>
+      <!-- Chỉ khi Lan bấm gửi trên màn kế tiếp, Minh mới nhận được phiếu. -->
+      <a class="primary" id="share-family" href="/family">Hỏi người thân <span aria-hidden="true">→</span></a>
+      <p class="hint">Bạn sẽ chọn người nhận và những chi tiết muốn chia sẻ ở bước tiếp theo.</p>
+      <details><summary id="version-heading">Sửa chi tiết đối chiếu</summary>
+        <form id="edit-case"><fieldset>
+          <label>Người tự xưng<input name="claimed_actor" maxlength="500"></label>
+          <label>Hành động được yêu cầu<input name="requested_action" maxlength="500"></label>
+          <label>Số tiền (VND)<input name="amount_vnd" type="number" min="0" step="1" max="9007199254740991"></label>
+          <label>Ngân hàng<input name="bank_code" maxlength="500"></label>
+          <label>Số tài khoản<input name="account_number" maxlength="500"></label>
+          <button class="secondary" type="submit">Lưu chi tiết đã sửa</button>
+        </fieldset></form>
+        <p id="edit-status" role="status"></p>
+      </details>
+      <details><summary>Tin nhắn gốc</summary><p id="original"></p></details>
+      <details><summary>Lịch sử phiên bản</summary><ol id="versions"></ol></details>
+      <details><summary>Chi tiết kỹ thuật</summary><p id="operation"></p><pre id="output"></pre></details>
+    </article>
+  </main>
+</body>
+</html>

@@ -23,7 +23,7 @@ from uuid import UUID, uuid4
 # Nhận diện lỗi HTTP khi gọi dịch vụ AI.
 import requests
 # Flask định tuyến HTTP, request chứa dữ liệu đến, các hàm còn lại tạo phản hồi.
-from flask import Flask, jsonify, make_response, render_template, request
+from flask import Flask, jsonify, make_response, request
 # Nhận diện trường hợp JSON của AI sai cấu trúc.
 from jsonschema import ValidationError
 
@@ -101,8 +101,8 @@ def private_response(response):
 # Khi nhận GET /, Flask chọn home.
 @app.get("/")
 def home():
-    # Đọc template case.html và tạo phản hồi HTML có thể gắn cookie.
-    response = make_response(render_template("case.html"))
+    # Trang chính và đường dẫn trực tiếp dùng cùng màn Lan; phản hồi này cấp cookie chủ hồ sơ.
+    response = make_response((Path(app.static_folder) / "lan.html").read_text(encoding="utf-8"))
     # Trang mới cần một mã phiên nếu cookie hiện tại chưa hợp lệ.
     if not owner_id():
         # Sinh 32 byte ngẫu nhiên thành 64 ký tự hex. HttpOnly để trình duyệt giữ cookie ngoài JavaScript.

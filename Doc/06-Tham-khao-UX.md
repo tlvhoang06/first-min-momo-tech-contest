@@ -1,5 +1,7 @@
 # Giao diện Phút Một khi người dùng vừa nhận một tin lạ
 
+Đã áp dụng thiết kế cho màn Lan trên Flask ở cổng 5051. Xem [màn đã làm, kết quả kiểm thử và các điểm còn vướng trong hành trình](07-Man-Lan-va-kiem-chung-san-pham.md). Màn hộp phiếu của Minh vẫn ở bước đề xuất.
+
 Lan mở trang vì muốn biết nên làm gì với tin nhắn trước mặt. Minh mở trang vì Lan vừa hỏi một câu cụ thể. Hai người cần hai điểm bắt đầu khác nhau. Ba trang dưới đây được chọn theo mức phù hợp với hai việc đó.
 
 | Trang tham khảo | Điều quan sát được trên trang thật | Áp dụng vào Phút Một |

@@ -39,3 +39,4 @@ Dev A hiện phụ trách cả sản phẩm. Để chạy thử ngay trước kh
 2. [Tin nhắn → Gemini → SQLite](02-Gemini-tu-nut-bam-den-SQLite.md)
 3. [PATCH và lịch sử](03-Sua-ho-so.md)
 4. [Hai tài khoản đối chiếu một phiếu](04-Family-Shield.md)
+5. [Màn Lan ở cổng 5051, cách tự test và đánh giá trước khi nộp](07-Man-Lan-va-kiem-chung-san-pham.md)

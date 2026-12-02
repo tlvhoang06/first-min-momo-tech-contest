@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light;
+  --paper: #faf8f4;
+  --ink: #292527;
+  --muted: #585254;
+  --line: #d6cec6;
+  --accent: #902540;
+  --serif: "STIX Two Text", Cambria, "Times New Roman", serif;
+  font: 100%/1.55 "Source Sans 3", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden], p:empty { display: none; }
+.masthead { max-width: 72rem; margin: 0 auto; padding: 1.15rem clamp(1.15rem, 5vw, 4rem); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+a { color: var(--accent); text-underline-offset: .24em; }
+.masthead a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.masthead a:hover { text-decoration: underline; }
+.masthead .brand { gap: .6rem; font: bold 1.55rem/1 var(--serif); }
+.clock { display: inline-block; width: 1.45rem; height: 1.45rem; border: 2px solid var(--accent); border-radius: 50%; position: relative; }
+.clock::before { content: ""; position: absolute; left: 44%; bottom: 45%; height: 35%; width: 23%; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+main { width: min(100% - 2.3rem, 43rem); margin: clamp(1.8rem, 5.6vh, 4.5rem) auto 5rem; }
+h1, h2 { font-family: var(--serif); margin: 0; }
+h1 { font-size: clamp(2.7rem, 6vw, 4.65rem); font-weight: 500; line-height: 1.08; letter-spacing: -.045em; }
+h1 em { color: var(--accent); font-weight: 400; }
+.intro { margin: .9rem 0 1.6rem; max-width: 36rem; color: var(--muted); font-size: 1.12rem; }
+.composer { background: #fff; padding: clamp(1rem, 3.5vw, 1.65rem); border: 1px solid var(--line); border-radius: .85rem; }
+label, h3 { display: block; font-weight: 650; }
+textarea, input { display: block; width: 100%; margin-top: .45rem; padding: .8rem; background: #fffefa; color: var(--ink); border: 1px solid #918681; border-radius: .4rem; font: inherit; }
+textarea { resize: vertical; min-height: 6rem; }
+textarea::placeholder { color: #706867; }
+:focus-visible { outline: 3px solid #733752; outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 46px; padding: .65rem 1.15rem; border-radius: .45rem; font-family: inherit; font-size: 1rem; line-height: 1.4; font-weight: 650; cursor: pointer; text-decoration: none; }
+.primary { background: var(--accent); color: white; border: 1px solid var(--accent); }
+.primary:hover { background: #702038; }
+.secondary { background: white; border: 1px solid #b6aba4; color: var(--ink); }
+.secondary:hover { background: #f5f1eb; }
+button:disabled { opacity: .62; cursor: wait; }
+#sharing, .hint { font-size: .9rem; line-height: 1.45; color: var(--muted); margin: .65rem 0 1rem; }
+#status, #edit-status { margin: 1rem 0 0; font-weight: 600; }
+#status[data-error] { color: #812139; }
+article { margin-top: 2.2rem; padding-top: 1.4rem; border-top: 3px solid var(--accent); overflow-wrap: anywhere; }
+h2 { font-size: clamp(1.8rem, 4vw, 2.55rem); font-weight: 500; line-height: 1.2; }
+h3 { margin: 1.3rem 0 .55rem; font-size: 1.1rem; }
+.advice { margin: .65rem 0 1rem; font-size: 1.18rem; }
+blockquote { margin: .75rem 0 .2rem; padding-left: .8rem; border-left: 3px solid #b26477; }
+#evidence p { margin: .2rem 0 .8rem; color: var(--muted); }
+dl { margin: 0 0 1.1rem; }
+dl div { display: grid; grid-template-columns: minmax(7rem, 1fr) 1.8fr; gap: .65rem; padding: .42rem 0; border-bottom: 1px solid var(--line); }
+dt { color: var(--muted); } dd { margin: 0; font-weight: 600; }
+details { border-top: 1px solid var(--line); }
+summary { padding: .8rem 0; cursor: pointer; font-weight: 600; }
+fieldset { display: grid; gap: .75rem; padding: 0 0 .75rem; border: 0; min-width: 0; }
+fieldset button { justify-self: start; }
+#original, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { font-size: .88rem; }
+@media (max-width: 32rem) {
+  .masthead { padding-block: .55rem; }
+  .intro { font-size: 1rem; margin-bottom: 1rem; }
+  .actions button { flex: 1 1 11rem; }
+}
