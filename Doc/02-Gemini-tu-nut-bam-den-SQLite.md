@@ -29,13 +29,13 @@ Trong VS Code, nhấn **Ctrl+P**, dán một vị trí trong bảng rồi Enter.
 | Lượt | Vị trí | Ai chuyển cho ai? |
 |---|---|---|
 | Cấu hình | `backend/start_gemini.py` · `main` → `list_models` | Terminal nhận key ẩn. Python hỏi Google danh sách model; sau khi bạn chọn, Python khởi động `app.py`. |
-| 1 | `backend/templates/case.html:107` → dòng 130 | Bấm nút kích hoạt `submit`. JavaScript lấy route từ nút, đóng gói tin thành JSON rồi `await fetch` để đợi Flask. |
-| 2 | `backend/app.py:147` → dòng 197 | Flask gọi `create_case`. Với lần gửi mới hợp lệ tới route kết thúc bằng `/analyze`, Python gọi `analyze_text(text)`. |
+| 1 | `backend/templates/case.html:112` → dòng 135 | Bấm nút kích hoạt `submit`. JavaScript lấy route từ nút, đóng gói tin thành JSON rồi `await fetch` để đợi Flask. |
+| 2 | `backend/app.py:159` → dòng 209 | Flask gọi `create_case`. Với lần gửi mới hợp lệ tới route kết thúc bằng `/analyze`, Python gọi `analyze_text(text)`. |
 | 3 | `backend/analyze.py:54` → dòng 73 | Python lấy key và model từ môi trường. Nó gửi một POST thứ hai qua HTTPS đến Google, kèm tin gốc, hướng dẫn phân tích và mẫu cấu trúc JSON mong muốn. |
 | 4 | `backend/analyze.py:83` → dòng 103 | Python kiểm tra HTTP, đọc JSON, đối chiếu cấu trúc và câu trích với nguồn, rồi `return result`. Đến đây mới có kết quả trong bộ nhớ. |
-| 5 | `backend/app.py:197` → dòng 205 → dòng 209 | Quay lại đúng dòng gọi hàm. `json.dumps` biến kết quả thành chuỗi. `INSERT` thêm hồ sơ, `commit()` xác nhận ghi xuống SQLite. |
-| 6 | `backend/app.py:211` → `backend/templates/case.html:139` | Flask trả JSON và `201`. JavaScript đang đợi được chạy tiếp, lưu ID vào URL rồi gọi `display` để hiện kết quả. |
-| 7 | `backend/app.py:124` · `read_case` | Khi F5, Flask dùng `SELECT` tìm đúng mã và chủ phiên. `case_response` đọc chuỗi JSON đã lưu để trả kết quả về trang. |
+| 5 | `backend/app.py:209` → dòng 217 → dòng 221 | Quay lại đúng dòng gọi hàm. `json.dumps` biến kết quả thành chuỗi. `INSERT` thêm hồ sơ, `commit()` xác nhận ghi xuống SQLite. |
+| 6 | `backend/app.py:223` → `backend/templates/case.html:144` | Flask trả JSON và `201`. JavaScript đang đợi được chạy tiếp, lưu ID vào URL rồi gọi `display` để hiện kết quả. |
+| 7 | `backend/app.py:137` · `read_case` | Khi F5, Flask dùng `SELECT` tìm đúng mã và chủ phiên. `case_response` đọc chuỗi JSON đã lưu để trả kết quả về trang. |
 
 ## D. Xem tận mắt dòng đã ghi
 
@@ -64,11 +64,20 @@ exit()  # Quay về PowerShell.
 
 ## Khi thử gặp lỗi
 
+**Nếu terminal dừng ngay sau khi dán key với HTTP 400**, lỗi xảy ra ở bước A6. Python đang gửi `GET /v1beta/models`; chương trình chưa hỏi tên model, chưa gửi tin nhắn và chưa ghi hồ sơ. Mã 400 riêng lẻ chưa cho biết nguyên nhân.
+
+1. Mở **API Keys** trong AI Studio, tìm dòng key của đồ án và bấm **Copy** để lấy giá trị đầy đủ. Tên key và số project là nhãn quản lý.
+2. Trong PowerShell của VS Code, chạy `Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue` để bỏ giá trị cũ trong riêng terminal này, rồi chạy lại `python backend/start_gemini.py`.
+3. Dán tại lời nhắc ẩn và nhấn Enter một lần. Nếu thấy danh sách ID, chuyển sang A6 để chọn model. Nếu lỗi, đọc phần sau mã HTTP. `API_KEY_INVALID` nghĩa là Google đã báo key không hợp lệ. `INVALID_ARGUMENT` chung chỉ cho biết Google từ chối một tham số. Có thể chia sẻ dòng mã lỗi mà chương trình in để kiểm tra tiếp.
+
 | Thấy gì | Kiểm tra ở đâu? |
 |---|---|
 | Terminal báo lỗi HTTP khi lấy danh sách model | Kiểm tra project và key trong AI Studio. Nếu là 403, xem quyền hoặc giới hạn API của key. |
 | Mã model chưa khớp danh sách | Chạy lại và sao chép đúng ID in ở terminal, ví dụ định dạng `gemini-…-flash`. |
-| UI báo `503 ANALYSIS_UNAVAILABLE` | Kiểm tra đúng cổng, model nhận văn bản và hỗ trợ JSON schema, quota trong AI Studio và kết nối mạng. Backend cũng dùng 503 nếu phản hồi AI sai cấu trúc hoặc câu trích sai nguồn. Riêng mã 503 chưa xác định nguyên nhân nào đã xảy ra. |
+| UI báo `503 ANALYSIS_UNAVAILABLE` | Đọc dòng thông báo dưới nút hoặc trường `error.message` của request `analyze` trong Network. Nếu vẫn thấy câu cũ “Chưa phân tích được. Kiểm tra cấu hình Gemini hoặc lưu hồ sơ trước”, dừng Flask bằng Ctrl+C trong terminal chạy nó, chạy lại `python backend/start_gemini.py`, rồi mở đúng URL ở dòng Running on. |
+| UI báo thiếu key/model | Trang đang gọi một server chưa có cấu hình Gemini. Khởi động bằng launcher và dùng đúng cổng của nó. |
+| UI hiện `Gemini HTTP 429`, `403` hoặc `400` | 429: xem quota/hạn mức theo model. 403: xem quyền key/project. 400: kiểm tra cấu hình key và khả năng trả JSON schema của model. Danh sách model hiện ra chỉ xác nhận bước liệt kê đã thành công. |
+| UI báo câu trích sai nguồn, thiếu bằng chứng hoặc sai cấu trúc | Google đã trả lời nhưng bước kiểm tra kết quả thất bại. Tin vẫn nằm trong ô nhập để thử lại; backend dừng ở `create_case` trước `INSERT`. |
 | HTTP 201 nhưng `state=DRAFT` | Xem route trong Network. Nút **Lưu trên máy** gửi tới `/api/cases`. Nút Gemini gửi tới `/api/cases/analyze`. |
 
-**Trạng thái kiểm chứng khi viết bài:** Đã dùng phản hồi Google mô phỏng để kiểm tra POST 201, JSON thực ghi vào SQLite thử, GET 200 và nhánh lỗi 503. Lượt gọi Google thật cần key và model của phiên local.
+**Kiểm tra ngày 02/12/2026:** Sau hai lượt Gemini trả 503, một lượt phân tích thật với tin giả lập “Chuyển tôi 20 triệu” đã trả POST 201. Truy vấn SQLite theo đúng ID trong ảnh đã tìm thấy route `/api/cases/analyze`, số tiền `20000000`, ngân hàng và tài khoản đều `null`, trạng thái dữ kiện `INCOMPLETE`. Bước tự kiểm tra trên phiên trình duyệt đã tạo hồ sơ: giữ server chạy, bấm F5, đối chiếu mã ở dòng GET 200 với mã POST 201 trước đó. Luồng GET cũng đã được kiểm tra riêng với dữ liệu mô phỏng.

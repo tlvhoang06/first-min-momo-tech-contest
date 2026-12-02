@@ -61,6 +61,14 @@ Ví dụ kết quả `201 Created` sau khi lưu thành công. Ví dụ dùng d�
 
 Dùng cùng cơ chế xác thực. Thành công trả `200 OK` với cấu trúc trên, phiên bản hiện hành và kết quả đã lưu. `request_id` và `server_time` thuộc lượt đọc mới. Server kiểm tra quyền chủ hồ sơ và workspace trước khi trả dữ liệu. Kết quả đối chiếu cảnh báo cộng đồng sẽ có contract riêng khi triển khai matcher.
 
+### Sửa chi tiết hồ sơ qua `PATCH /api/cases/{case_id}` (UC-02, local)
+
+Chủ phiên gửi ví dụ `{"expected_version":1,"changes":{"amount_vnd":2000000}}`. Các trường có thể sửa gồm `claimed_actor`, `requested_action`, `amount_vnd`, `bank_code`, `account_number`. Dùng `null` khi chưa rõ. Số tiền là số nguyên không âm trong khoảng số nguyên an toàn của JavaScript. Số tài khoản là chuỗi.
+
+POST, GET và PATCH trả thêm `details` (giá trị hiện hành) và `history` (danh sách snapshot từ cũ đến mới). Ví dụ sau lần sửa đầu: `case_version=2`, `details.amount_vnd=2000000`; bản 2 trong history có `changed_fields=["amount_vnd"]`, tức trường do người dùng sửa. `analysis` và `source_text` là kết quả AI và tin nguồn ban đầu. Bản nháp cũng có thể điền các chi tiết thủ công.
+
+PATCH thành công trả 200. Giá trị giống bản đang xem giữ nguyên version. Sai phiên bản trả 409 `STALE_VERSION` và UI yêu cầu F5; thiếu phiên trả 401, sai chủ hoặc sai ID trả 404, dữ liệu sai trả 422.
+
 ### Lỗi và gửi lại
 
 Ví dụ lỗi khi gửi văn bản trống, HTTP `422`:
@@ -80,7 +88,7 @@ Ví dụ lỗi khi gửi văn bản trống, HTTP `422`:
 | 409 | `KEY_PAYLOAD_CONFLICT` | Key đã dùng cho nội dung khác. Tạo key mới khi người dùng xác nhận gửi nội dung đã sửa. |
 | 422 | `INVALID_INPUT` | Hiện lỗi tại trường liên quan. |
 | 429 | `RATE_LIMITED` | Giữ bản nhập và cho thử lại sau. |
-| 503 | `ANALYSIS_UNAVAILABLE` | Giữ bản nhập và hiển thị thao tác thử lại. |
+| 503 | `ANALYSIS_UNAVAILABLE` | Giữ bản nhập, hiển thị `error.message` và cho thử lại. Thông báo local phân biệt thiếu cấu hình, HTTP phía Gemini, kết nối và lỗi kiểm tra đầu ra. |
 
 Server giới hạn key theo người dùng, workspace và route. Cùng key và payload chỉ tạo tối đa một hồ sơ, kể cả khi hai request đến đồng thời. Nếu lần trước thành công, trả lại kết quả đã ghi. Nếu AI lỗi tạm thời, cùng key được thử lại trên cùng thao tác.
 

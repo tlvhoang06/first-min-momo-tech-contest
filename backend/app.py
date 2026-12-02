@@ -28,7 +28,7 @@ from flask import Flask, jsonify, make_response, render_template, request
 from jsonschema import ValidationError
 
 # Nạp hàm phân tích; hàm này chỉ chạy khi được gọi trong create_case.
-from analyze import analyze_text
+from analyze import analyze_text, analysis_error_message
 
 # Tạo ứng dụng và để Flask tìm thư mục templates cạnh file này.
 app = Flask(__name__)
@@ -50,6 +50,11 @@ def init_db():
             send_key TEXT NOT NULL, text TEXT NOT NULL, analysis TEXT,
             UNIQUE(owner, route, send_key)
         )""")
+        # Phiên bản 1 lấy từ cases; mỗi lần sửa thực sự ghi thêm một bản chi tiết riêng.
+        db.execute("""CREATE TABLE IF NOT EXISTS case_versions (
+            case_id TEXT NOT NULL REFERENCES cases(id), version INTEGER NOT NULL,
+            details TEXT NOT NULL, changed_fields TEXT NOT NULL,
+            PRIMARY KEY(case_id, version))""")
         # Hoàn tất phần khởi tạo trước khi server nhận request.
         db.commit()
 
@@ -108,11 +113,19 @@ def health():
 
 
 # Cả đường tạo và đường đọc đều gọi hàm này để dựng kết quả.
-def case_response(row, status):
+def case_response(row, status, versions=()):
     # Tách ba giá trị của dòng dữ liệu theo đúng thứ tự.
     case_id, text, analysis = row
-    # Đóng gói mã hồ sơ, văn bản gốc và phiên bản đầu tiên.
-    return reply(status, case_id=case_id, case_version=1, source_text=text,
+    # Bản đầu lấy các trường Gemini đã đọc; bản nháp có thể được chủ phiên nhập tay.
+    original = json.loads(analysis) if analysis else {}
+    # Giữ nguyên lịch sử khi trường thiếu bằng cách dùng null cho cả hồ sơ cũ.
+    history = [{"version": 1, "details": {k: original.get(k) for k in EDIT_FIELDS}, "changed_fields": []}]
+    # Ghép các bản đã sửa theo thứ tự SQLite trả về, từ cũ đến mới.
+    for version, details, changed in versions:
+        history.append({"version": version, "details": json.loads(details), "changed_fields": json.loads(changed)})
+    # Bản cuối là dữ liệu đối chiếu hiện hành; analysis luôn mô tả lần AI đọc tin gốc.
+    return reply(status, case_id=case_id, case_version=history[-1]["version"], source_text=text,
+                 details=history[-1]["details"], history=history,
                  # Phân biệt hồ sơ đã có kết quả AI với bản nháp.
                  state="ANALYZED" if analysis else "DRAFT",
                  # Giải mã JSON đã lưu thành dữ liệu cho UI. Bản nháp nhận null.
@@ -132,12 +145,11 @@ def read_case(case_id):
         row = db.execute("SELECT id, text, analysis FROM cases WHERE id=? AND owner=?",
                          # Gắn giá trị vào hai dấu ? theo thứ tự. fetchone lấy một dòng hoặc None.
                          (case_id, owner_id())).fetchone()
-    # Kiểm tra xem truy vấn có tìm được dòng thuộc phiên này không.
-    if row is None:
-        # Trả cùng một lỗi cho mã không tồn tại hoặc hồ sơ thuộc phiên khác.
-        return error(404, "CASE_NOT_FOUND", "Hồ sơ không khả dụng trong phiên này.")
-    # Trả dữ liệu và HTTP 200. readCase bên trình duyệt nhận phản hồi.
-    return case_response(row, 200)
+        # Chỉ đọc lịch sử sau khi đã xác nhận hồ sơ thuộc đúng phiên.
+        if row is None:
+            return error(404, "CASE_NOT_FOUND", "Hồ sơ không khả dụng trong phiên này.")
+        # F5 đọc bản mới nhất cùng các lần sửa đã lưu.
+        return case_response(row, 200, read_versions(db, case_id))
 
 
 # Nút Lưu trên máy gửi POST đến route này.
@@ -186,7 +198,7 @@ def create_case():
                 # Trả 409 khi mã cũ bị dùng cho nội dung khác.
                 return error(409, "KEY_PAYLOAD_CONFLICT", "Mã lần gửi đã dùng cho nội dung khác.")
             # Cùng nội dung thì trả hồ sơ cũ và kết thúc trước INSERT.
-            return case_response(existing, 200)
+            return case_response(existing, 200, read_versions(db, existing[0]))
         # Bản nháp bắt đầu với kết quả phân tích trống.
         analysis = None
         # Chỉ nút phân tích mới đi vào nhánh này.
@@ -196,9 +208,9 @@ def create_case():
                 # Chạy analyze_text trong analyze.py. Khi hàm trả về, đổi kết quả thành chuỗi JSON để lưu.
                 analysis = json.dumps(analyze_text(text), ensure_ascii=False)
             # Bắt lỗi cấu hình, HTTP, phản hồi thiếu trường hoặc sai schema.
-            except (requests.RequestException, KeyError, IndexError, ValueError, TypeError, ValidationError):
-                # Trả 503 ngay. Lần gọi lỗi kết thúc trước khi ghi hồ sơ.
-                return error(503, "ANALYSIS_UNAVAILABLE", "Chưa phân tích được. Kiểm tra cấu hình Gemini hoặc lưu hồ sơ trước.")
+            except (requests.RequestException, KeyError, IndexError, ValueError, TypeError, ValidationError) as exc:
+                # Trả 503 kèm lý do đã lọc để UI hướng dẫn thử lại trước bước ghi SQLite.
+                return error(503, "ANALYSIS_UNAVAILABLE", analysis_error_message(exc))
         # Sinh ID riêng cho hồ sơ mới.
         case_id = str(uuid4())
         # INSERT thêm một dòng. Dấu ? là vị trí dành cho các giá trị bên dưới.
@@ -209,6 +221,70 @@ def create_case():
         db.commit()
     # Trả HTTP 201 về fetch. JavaScript tiếp tục đọc JSON để hiển thị.
     return case_response((case_id, text, analysis), 201)
+
+
+# Chỉ các chi tiết dưới đây được người dùng sửa trong phần này.
+EDIT_FIELDS = ("claimed_actor", "requested_action", "amount_vnd", "bank_code", "account_number")
+
+
+def read_versions(db, case_id):
+    # Các dòng trong bảng này bắt đầu từ phiên bản 2.
+    return db.execute("SELECT version, details, changed_fields FROM case_versions WHERE case_id=? ORDER BY version",
+                      (case_id,)).fetchall()
+
+
+@app.patch("/api/cases/<case_id>")
+def update_case(case_id):
+    # Dùng cookie để nhận biết người đang sửa hồ sơ.
+    owner = owner_id()
+    if not owner:
+        return error(401, "SESSION_REQUIRED", "Mở trang chủ để bắt đầu phiên.")
+    # expected_version là số phiên bản trên màn hình lúc người dùng bắt đầu sửa.
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or type(body.get("expected_version")) is not int:
+        return error(422, "INVALID_INPUT", "Thiếu số phiên bản đang sửa.")
+    # Chỉ nhận một tập con các trường cho phép, null nghĩa là chưa rõ giá trị.
+    changes = body.get("changes")
+    if not isinstance(changes, dict) or not changes or changes.keys() - set(EDIT_FIELDS):
+        return error(422, "INVALID_INPUT", "Chọn chi tiết hợp lệ để sửa.")
+    for field, value in changes.items():
+        # Cho phép xóa giá trị AI đọc sai.
+        if value is None:
+            continue
+        # Dùng giới hạn số nguyên mà JavaScript có thể gửi chính xác.
+        if field == "amount_vnd":
+            if type(value) is not int or not 0 <= value <= 9007199254740991:
+                return error(422, "INVALID_INPUT", "Số tiền VND cần là số nguyên không âm hợp lệ.")
+        elif not isinstance(value, str) or not value.strip() or len(value) > 500:
+            return error(422, "INVALID_INPUT", "Chi tiết dạng chữ cần dài từ 1 đến 500 ký tự.")
+        else:
+            changes[field] = value.strip()  # Giữ nguyên các số 0 đầu của số tài khoản.
+    with closing(sqlite3.connect(database)) as db:
+        # Khóa ghi trước khi đọc để hai tab không thể cùng tạo một phiên bản.
+        db.execute("BEGIN IMMEDIATE")
+        # Lọc theo cả mã và chủ hồ sơ như GET.
+        row = db.execute("SELECT id, text, analysis FROM cases WHERE id=? AND owner=?", (case_id, owner)).fetchone()
+        if row is None:
+            return error(404, "CASE_NOT_FOUND", "Hồ sơ không khả dụng trong phiên này.")
+        # Lấy các lần sửa và kiểm tra phiên bản mà trình duyệt còn đang giữ.
+        versions = read_versions(db, case_id)
+        version = versions[-1][0] if versions else 1
+        if body["expected_version"] != version:
+            return error(409, "STALE_VERSION", "Hồ sơ đã có bản mới. Nhấn F5 để xem rồi sửa lại.")
+        # Lần sửa đầu lấy dữ liệu từ kết quả AI; những lần sau dùng bản sửa mới nhất.
+        previous = json.loads(versions[-1][1]) if versions else json.loads(row[2] or "{}")
+        details = {field: previous.get(field) for field in EDIT_FIELDS}
+        # Chỉ ghi bản mới nếu có ít nhất một giá trị thay đổi.
+        changed = [field for field, value in changes.items() if value != details[field]]
+        if changed:
+            details.update(changes)  # Ghép phần chỉnh sửa lên bản chi tiết đang có.
+            snapshot = (version + 1, json.dumps(details, ensure_ascii=False), json.dumps(changed))
+            # Ghi thêm snapshot để bản cũ vẫn mở được từ lịch sử.
+            db.execute("INSERT INTO case_versions(case_id, version, details, changed_fields) VALUES (?, ?, ?, ?)",
+                       (case_id, *snapshot))
+            db.commit()  # Hoàn tất bản sửa trước khi trả thành công.
+            versions.append(snapshot)  # Trả đúng phiên bản mà request vừa ghi.
+        return case_response(row, 200, versions)
 
 
 # Sau khi nạp các định nghĩa ở trên, chạy khối này nếu mở trực tiếp app.py.

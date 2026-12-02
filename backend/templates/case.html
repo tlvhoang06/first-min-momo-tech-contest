@@ -52,7 +52,10 @@
     <!-- JavaScript sẽ điền lại nội dung gốc vào đây. -->
     <p id="original"></p>
     <!-- Hiện hướng dẫn AI hoặc trạng thái bản nháp. -->
+    <small>Hướng dẫn từ lần đọc tin gốc</small>
     <p id="action"></p>
+    <!-- Phần này hiển thị chi tiết và lịch sử của hồ sơ đang mở. -->
+    {% include "case_editor.html" %}
     <!-- Cho người học mở ra để xem toàn bộ JSON thực nhận. -->
     <details><summary>Xem dữ liệu server trả về</summary><pre id="output"></pre></details>
   </article>
@@ -82,6 +85,8 @@
     statusLine.textContent = operation + " · " + data.case_id;
     // Mở thẻ kết quả cho người dùng.
     result.hidden = false;
+    // Điền dữ liệu hiện hành vào form sửa cho cả POST, GET và PATCH.
+    showCaseEditor(data);
   }
 
   // Cuối script sẽ gọi hàm này nếu URL đang mở chứa mã hồ sơ.

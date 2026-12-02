@@ -33,19 +33,52 @@ def list_models(key):
         params["pageToken"] = page["nextPageToken"]
 
 
+def model_list_error(response):
+    # Luôn giữ mã HTTP, kể cả khi Google trả về HTML hoặc JSON thiếu trường.
+    summary = f"Google trả HTTP {response.status_code} khi liệt kê model."
+    try:
+        # Google thường đặt trạng thái và nguyên nhân chi tiết trong trường error.
+        payload = response.json()
+    except ValueError:
+        return summary  # Phản hồi không phải JSON.
+    # Chỉ đọc trường từ một đối tượng JSON đúng dạng.
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if not isinstance(error, dict):
+        return summary  # Vẫn báo mã HTTP nếu thiếu phần mô tả.
+    # Dùng lời giải thích cố định để terminal chỉ hiện thông tin có thể chia sẻ.
+    reasons = {
+        "API_KEY_INVALID": "Sao chép lại toàn bộ giá trị key bằng nút Copy trong AI Studio.",
+        "API_KEY_SERVICE_BLOCKED": "Kiểm tra giới hạn API của key cho Generative Language API.",
+        "SERVICE_DISABLED": "Kiểm tra Generative Language API trong project sở hữu key.",
+    }
+    # Google có thể trả nhiều mục details cho cùng một lỗi.
+    details = error.get("details")
+    for detail in details if isinstance(details, list) else []:
+        # Chỉ tra nguyên nhân có kiểu chuỗi trong bảng hướng dẫn.
+        reason = detail.get("reason") if isinstance(detail, dict) else None
+        if isinstance(reason, str) and reason in reasons:
+            return f"{summary} {reason}. {reasons[reason]}"
+    # Khi thiếu reason, giữ trạng thái chuẩn để phân biệt lỗi request và quyền.
+    status = error.get("status")
+    if status in ("INVALID_ARGUMENT", "FAILED_PRECONDITION", "PERMISSION_DENIED", "UNAUTHENTICATED", "RESOURCE_EXHAUSTED"):
+        return f"{summary} {status}."
+    return summary  # Không in header, key hoặc nội dung phản hồi tự do.
+
+
 def main():
     # Dùng terminal thật để thao tác nhập kín hoạt động đúng trên Windows.
     if not sys.stdin.isatty():
         raise SystemExit("Hãy chạy lệnh trong Terminal của VS Code.")
     # Tận dụng key đã cấu hình hoặc hỏi kín cho riêng phiên chạy này.
-    key = os.getenv("GEMINI_API_KEY") or getpass.getpass("Dán Gemini API key rồi nhấn Enter (ẩn ký tự): ").strip()
+    key = (os.getenv("GEMINI_API_KEY") or getpass.getpass("Dán Gemini API key rồi nhấn Enter (ẩn ký tự): ")).strip()
     if not key:
         raise SystemExit("Bạn chưa nhập key.")
     try:
         # Bước này kiểm tra quyền đọc danh sách model. Tin nhắn chỉ được gửi khi bấm nút.
         names = list_models(key)
     except requests.HTTPError as exc:
-        raise SystemExit(f"Google trả HTTP {exc.response.status_code} khi liệt kê model. Kiểm tra key và project.") from None
+        # Hiện nguyên nhân an toàn cho người dùng rồi dừng trước khi chạy Flask.
+        raise SystemExit(model_list_error(exc.response)) from None
     except requests.RequestException:
         raise SystemExit("Chưa kết nối được với Google. Kiểm tra mạng rồi chạy lại.") from None
     if not names:

@@ -59,7 +59,7 @@ def analyze_text(text):
     # Kiểm tra hai cấu hình cần để gửi request.
     if not key or not model:
         # Báo lỗi về create_case để endpoint trả 503.
-        raise ValueError("Thiếu cấu hình Gemini.")
+        raise AnalysisProblem("Server này chưa có key hoặc model. Chạy python backend/start_gemini.py và mở địa chỉ Running on.")
     # Chọn endpoint của đúng model.
     url = "https://generativelanguage.googleapis.com/v1beta/models/" + quote(model, safe="") + ":generateContent"
     # Ghép bốn câu dưới thành hướng dẫn chung cho model đọc dữ liệu đầu vào.
@@ -90,14 +90,45 @@ def analyze_text(text):
     # Một nhận định có dấu hiệu đáng ngờ phải có bằng chứng.
     if result["signal_status"] == "CONCERN" and not result["evidence"]:
         # Dừng xử lý kết quả thiếu bằng chứng.
-        raise ValueError("Thiếu bằng chứng.")
+        raise AnalysisProblem("Gemini đã trả kết quả nhưng thiếu bằng chứng cho cảnh báo. Hãy thử lại.")
     # Kiểm tra mọi câu trích đều có chữ và xuất hiện trong tin nhắn gốc.
     if any(not item["quote"].strip() or item["quote"] not in text for item in result["evidence"]):
         # Báo lỗi nếu phát hiện câu trích sai nguồn.
-        raise ValueError("Câu trích không khớp nguồn.")
+        raise AnalysisProblem("Gemini đã trả kết quả nhưng câu trích không khớp tin gốc. Hãy thử lại.")
     # Kiểm tra bước hướng dẫn và phần tóm tắt có nội dung.
     if not result["next_action"].strip() or not result["request_summary"].strip():
         # Báo lỗi để caller bỏ kết quả thiếu nội dung.
-        raise ValueError("Kết quả thiếu hướng dẫn hoặc tóm tắt.")
+        raise AnalysisProblem("Gemini đã trả kết quả nhưng thiếu hướng dẫn hoặc tóm tắt. Hãy thử lại.")
     # Trả kết quả về đúng dòng gọi analyze_text trong create_case.
     return result
+
+
+class AnalysisProblem(ValueError):
+    """Thông báo do backend soạn sẵn, có thể hiện trực tiếp cho người dùng."""
+
+
+def analysis_error_message(exc):
+    # Các lỗi nghiệp vụ do chính analyze_text tạo đã có lời giải thích cho UI.
+    if isinstance(exc, AnalysisProblem):
+        return str(exc)
+    # Google đã nhận request và trả mã HTTP. Chỉ đưa mã và hướng dẫn ra giao diện.
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        status = exc.response.status_code
+        # Mỗi mã dẫn tới một thao tác kiểm tra khác nhau.
+        hints = {
+            400: "Kiểm tra key và khả năng trả JSON theo schema của model đã chọn.",
+            401: "Kiểm tra key trong AI Studio rồi chạy lại chương trình cấu hình.",
+            403: "Kiểm tra quyền dùng Gemini API của key và project.",
+            404: "Chạy lại chương trình cấu hình và chọn model văn bản có trong danh sách.",
+            429: "Kiểm tra quota của model trong AI Studio và thử lại sau.",
+        }
+        # Các mã khác vẫn giữ nguyên số để người dùng biết dịch vụ trả lỗi gì.
+        return f"Gemini HTTP {status}. " + hints.get(status, "Kiểm tra trạng thái dịch vụ rồi thử lại.")
+    # Timeout có thể xảy ra khi kết nối hoặc khi đang đợi kết quả.
+    if isinstance(exc, requests.Timeout):
+        return "Hết thời gian chờ Gemini. Kiểm tra mạng rồi thử lại."
+    # Lỗi JSON cũng có thể kế thừa RequestException nên xét ValueError trước.
+    if isinstance(exc, requests.RequestException) and not isinstance(exc, ValueError):
+        return "Lỗi kết nối tới Gemini. Kiểm tra mạng của máy chạy backend."
+    # Các lỗi còn lại xảy ra khi lấy nội dung, đọc JSON hoặc kiểm tra schema.
+    return "Phản hồi Gemini thiếu nội dung hoặc sai cấu trúc JSON yêu cầu. Hãy thử lại với model văn bản hỗ trợ Structured outputs."

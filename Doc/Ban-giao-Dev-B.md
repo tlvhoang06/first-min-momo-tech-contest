@@ -1,10 +1,18 @@
 # Bàn giao backend cho Dev B
 
+## Sửa chi tiết đối chiếu · UC-02
+
+Hiển thị `details` và `case_version` từ GET. Dùng `analysis` để giải thích lần AI đọc tin gốc. Khi bấm lưu, gửi PATCH với số phiên bản trên màn hình và các trường đã đổi. Dùng kết quả 200 để render lại, kể cả khi giá trị được xóa về null. Khi nhận 409, giữ nội dung đang nhập và báo người dùng tải lại bản hiện hành. Mỗi mục trong `history` có giá trị chi tiết của bản đó và `changed_fields` đánh dấu phần người dùng sửa. [Bài thực hành](03-Sua-ho-so.md) · [Ví dụ API](../API_CONTRACT.md).
+
 ## Chạy thử nút Gemini · UC-01
+
+Khi phân tích lỗi, đọc và hiển thị `error.message` từ Flask. HTTP 503 / `ANALYSIS_UNAVAILABLE` có thể kèm “Gemini HTTP 429”, thiếu cấu hình, timeout hoặc lỗi kiểm tra câu trích. Mã của Google nằm trong thông báo, còn mã HTTP mà browser nhận từ Flask là 503. Giữ nội dung ô nhập để người dùng thử lại. Trang local hiện đã hiển thị trường này.
+
+Nếu launcher dừng ở `GET /v1beta/models` với HTTP 400, lỗi xảy ra ở terminal trước khi Flask của phiên đó khởi động. Xem mục **Khi thử gặp lỗi** trong [bài 2](02-Gemini-tu-nut-bam-den-SQLite.md). Nút phân tích trên frontend chỉ hoạt động sau khi launcher đã in địa chỉ server.
 
 Chạy `python backend/start_gemini.py` trong terminal VS Code, nhập key ở lời nhắc ẩn, chọn model text hỗ trợ JSON schema và mở địa chỉ Flask in ra (mặc định cổng 5051). Nút phân tích gửi `POST /api/cases/analyze` với cookie phiên và `Idempotency-Key`. UI giữ tin nhập khi nhận `503 ANALYSIS_UNAVAILABLE`. Khi nhận `201` và `state=ANALYZED`, dùng `analysis.next_action`, `analysis.evidence` và `case_id` để hiển thị; lần GET sau reload đọc hồ sơ từ DB. Key và tên model dùng cho lời gọi Google được cấu hình ở backend. [Các bước kiểm tra từ Network đến SQLite](02-Gemini-tu-nut-bam-den-SQLite.md).
 
-Đã kiểm tra đường POST → ghi JSON → GET với phản hồi AI mô phỏng và DB thử riêng. Cần key của project để ghi nhận kết quả gọi Gemini thật.
+Ngày 02/12, một lần POST qua Gemini thật đã trả 201 cho tin giả lập “Chuyển tôi 20 triệu”. Đã đối chiếu ID trên UI với dòng SQLite: `amount_vnd=20000000`, `bank_code=null`, `account_number=null`, `data_status=INCOMPLETE`. UI có thể hiện số tiền đã đọc và ghi “Chưa rõ” cho hai trường còn thiếu. GET sau reload đã được kiểm tra bằng dữ liệu mô phỏng; có thể kiểm tra lại ca thật bằng F5 ở đúng tab đã gửi. Hai lần gọi trước đó trả 503, nên giữ bản nhập khi gặp lỗi.
 
 **Cách theo dõi request trong VS Code:** Mục 3 của [bài thực hành local](01-Chay-luong-core.md) chỉ vị trí bắt đầu, hàm tiếp nhận và điểm quay về UI cho mở trang, lưu, F5 và phân tích. Sau POST thành công, UI dùng ngay JSON trả về. Khi tải lại URL có `?case=`, UI gọi GET để đọc dữ liệu đã lưu.
 
