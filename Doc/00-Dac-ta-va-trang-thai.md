@@ -15,6 +15,19 @@ Dev A hiện phụ trách cả sản phẩm. Để chạy thử ngay trước kh
 
 ## Có thể demo đến đâu?
 
+### Kiểm tra ngày 03/12/2026 trên máy demo
+
+Server Flask đã được bật lại ở cổng 5051. [Trang chính của Lan](http://127.0.0.1:5051/) hiện giao diện **Kiểm tra tin nhắn đáng ngờ**. Đã kiểm tra HTTP 200 cho trang này, trang Người thân và `/health`. Cả hai tài khoản demo đã đăng nhập thành công. Tại thời điểm kiểm tra, Lan và Minh chưa liên kết, mỗi hộp phiếu có 0 phiếu. Bốn bài kiểm thử tự động Family đã chạy đạt trên SQLite tạm.
+
+| Hạng mục | Tiến độ có thể kiểm chứng |
+|---|---|
+| Lan nhập tin, lưu, sửa và đọc lại | Chạy trên máy với SQLite. Dùng **Lưu bản nháp** cho buổi diễn tập. Mở lại URL hồ sơ bằng cùng phiên trình duyệt để kiểm tra dữ liệu sau F5. |
+| Phân tích bằng Gemini | Đã có một lượt trả 201 với tin giả lập ở buổi trước. Lượt kiểm tra sau đó gặp timeout. Server vừa bật dùng chế độ local, chưa cấu hình key/model cho phiên này. |
+| Lan hỏi và Minh trả lời | Có luồng mời, xác nhận hai phía, chọn trường để gửi, phủ nhận và lưu lịch sử theo phiên bản. Thử từ đầu bằng [kịch bản Lan và Minh](05-Tu-test-Lan-va-Minh.md). |
+| Sẵn sàng nộp | Đã có đường demo văn bản và Family ở local. Còn thiếu bằng chứng chạy trên URL công khai cho giám khảo, luồng xử lý ảnh, vòng báo cáo → vận hành duyệt → cảnh báo, và kết quả nghiệm thu trên bản triển khai. |
+
+Muốn thử thêm Gemini trong khi vẫn giữ server diễn tập, mở terminal VS Code tại thư mục MoMo, đặt `$env:FIRSTMIN_PORT='5052'` rồi chạy `python backend/start_gemini.py`. Dán key ở lời nhắc ẩn và chọn model trong danh sách. Khi terminal báo Running on, mở `http://127.0.0.1:5052/`. Hai cổng dùng chung SQLite mặc định.
+
 | Phần | Hiện trạng trên nhánh backend | Điều kiện để nghiệm thu phần còn lại |
 |---|---|---|
 | UC-01, phân tích | Văn bản đã đi qua Gemini thật, lưu SQLite và đọc lại. Có UI báo lỗi model/quota. | Ảnh mới đi qua model thật, kiểm tra nguồn và dữ liệu thiếu; chạy bộ F01–F04 trên URL triển khai. |
