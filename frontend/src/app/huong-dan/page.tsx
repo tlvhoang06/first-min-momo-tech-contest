@@ -8,7 +8,7 @@ export default function Guide(){
     <p>Kiểm tra tin nhắn giục chuyển tiền và hỏi đúng người thân về chính yêu cầu đó.</p>
     {url&&<p><b>Địa chỉ sản phẩm</b><br/><a href={url}>{url}</a></p>}
     <h2>Lan nhận tin nhờ chuyển 20 triệu</h2>
-    <ol><li>Mở trang sản phẩm. Chọn <b>Dùng tin mẫu</b> hoặc dán một tin mới. Bấm <b>Phân tích tin nhắn</b> để xem bằng chứng, số tiền và việc nên làm. Cũng có thể dùng ảnh PNG/JPEG dưới 1,8 MB.</li>
+    <ol><li>Mở trang sản phẩm, bấm <b>Kiểm tra tin nhắn</b>. Chọn <b>Dùng tin mẫu</b> hoặc dán một tin mới. Bấm <b>Phân tích tin nhắn</b> để xem bằng chứng, số tiền và việc nên làm. Cũng có thể dùng ảnh PNG/JPEG dưới 1,8 MB.</li>
     <li>Chọn <b>Hỏi người thân</b> rồi tạo mã mời. Trong một trình duyệt riêng tư khác, mở cùng địa chỉ, chọn <b>Người thân</b>, nhập mã và nhận lời mời. Trở lại cửa sổ Lan và xác nhận liên kết.</li>
     <li>Lan chọn hành động và số tiền muốn chia sẻ, đánh dấu người nhận là người trong tin rồi gửi phiếu. Minh mở hộp phiếu và chọn <b>Tôi không yêu cầu việc này</b>.</li>
     <li>Lan thấy lời phủ nhận. Mở lại hồ sơ, sửa số tiền thành 2 triệu và xem lại phiếu. Phản hồi cũ vẫn thuộc yêu cầu 20 triệu.</li></ol>

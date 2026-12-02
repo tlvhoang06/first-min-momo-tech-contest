@@ -4,7 +4,7 @@ Next.js phục vụ web và API trên cùng một địa chỉ. Supabase cấp c
 
 ## Đọc code theo thứ tự bấm nút
 
-1. Trong [màn Lan, hàm send](../frontend/src/app/page.tsx#L95), nút **Phân tích tin nhắn** gửi tin hoặc ảnh và một UUID. Khi thử lại cùng nội dung sau lỗi, dùng lại mã đó để tránh tạo hồ sơ trùng. Nút **Lưu bản nháp** dùng thao tác draft.
+1. Tại [trang giới thiệu](../frontend/src/app/page.tsx), **Cách hoạt động** dẫn đến sơ đồ Lan → Gemini → Minh. Hai nút phiên bản trên trang chỉ thay số tiền minh họa trong React. **Kiểm tra tin nhắn** mở biểu mẫu trống tại `/kiem-tra`, còn **Thử tin nhắn này** mở biểu mẫu có tin mẫu. Trong [màn Lan, hàm send](../frontend/src/app/kiem-tra/check-form.tsx#L96), nút **Phân tích tin nhắn** gửi tin hoặc ảnh và một UUID. Khi thử lại cùng nội dung sau lỗi, dùng lại mã đó để tránh tạo hồ sơ trùng. Nút **Lưu bản nháp** dùng thao tác draft.
 2. [client.ts](../frontend/src/lib/client.ts) lấy phiên đang có hoặc tạo một phiên khách. Hàm api gửi token, op và dữ liệu tới [hàm POST của Next](../frontend/src/app/api/check/route.ts#L19). Server tra lại danh tính, kiểm dữ liệu, gọi pm_reserve. PostgreSQL giữ một lượt trong ngân sách theo người, IP và toàn ứng dụng.
 3. [analyzeMessage](../frontend/src/lib/gemini.ts#L27) gửi văn bản hoặc ảnh tới model trong GEMINI_MODEL. Với ảnh, model chép lại chữ rồi phân tích trong cùng một lần gọi. Với văn bản, server so từng câu được trích với nguyên văn đầu vào. Với ảnh, kiểm trích dẫn dựa trên bản chép của model nên Lan cần đối chiếu ảnh gốc khi chữ hoặc số khó đọc.
 4. [pm_finish](../supabase/migrations/001_phut_mot.sql) lưu pm_cases và phiên bản 1 vào pm_versions cùng giao dịch. Server trả 201 và id. Màn Lan gọi open(id), đọc hồ sơ, lịch sử và trạng thái cảnh báo. Source tô trích dẫn. Nếu AI lỗi, form giữ đầu vào để thử lại hoặc lưu nháp.
@@ -16,7 +16,7 @@ Next.js phục vụ web và API trên cùng một địa chỉ. Supabase cấp c
 
 | Người thử | Thao tác | Điều cần nhìn thấy |
 |---|---|---|
-| Lan, cửa sổ thường | Dán tin “Mẹ ơi, con là Minh. Mẹ chuyển giúp con 20 triệu ngay nhé, đừng gọi lại.” rồi phân tích | Có câu trích từ tin, số tiền 20.000.000 nếu AI đọc đúng và bước xác minh. F5 mở lại hồ sơ |
+| Lan, cửa sổ thường | Bấm **Kiểm tra tin nhắn**, dán tin “Mẹ ơi, con là Minh. Mẹ chuyển giúp con 20 triệu ngay nhé, đừng gọi lại.” rồi phân tích | Có câu trích từ tin, số tiền 20.000.000 nếu AI đọc đúng và bước xác minh. F5 mở lại hồ sơ |
 | Lan | Chọn Hỏi người thân, tạo mã và chuyển mã cho Minh qua kênh quen thuộc | Có mã còn hiệu lực |
 | Minh, cửa sổ ẩn danh mới | Mở cùng website, vào Người thân, nhập mã và nhận lời. Lan quay lại xác nhận | Hai phiên thấy liên kết. Minh chưa có hồ sơ gốc của Lan |
 | Lan rồi Minh | Lan chọn hành động và số tiền, chọn Minh, đánh dấu đúng người được nhắc, gửi. Minh chọn Tôi không yêu cầu việc này | Minh chỉ thấy trường đã chia sẻ. Lan thấy lời phủ nhận |

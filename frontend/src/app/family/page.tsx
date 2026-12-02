@@ -230,7 +230,7 @@ export default function Family() {
   );
   return (
     <main className="narrow">
-      <Link href={file ? "/?case=" + file.id : "/"}>← Trở lại hồ sơ</Link>
+      <Link href={file ? "/kiem-tra?case=" + file.id : "/kiem-tra"}>← Trở lại hồ sơ</Link>
       <h1>
         Hộp phiếu
         <br />
@@ -405,7 +405,7 @@ export default function Family() {
             )}
             {t.sender === me && (
               <div className="buttons">
-                <Link href={"/?case=" + t.case_id}>Mở hồ sơ gốc</Link>
+                <Link href={"/kiem-tra?case=" + t.case_id}>Mở hồ sơ gốc</Link>
                 {["PENDING", "RESPONDED"].includes(t.validity) && (
                   <button
                     className="text"

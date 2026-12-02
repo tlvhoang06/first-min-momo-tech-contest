@@ -2,7 +2,7 @@
 
 ## Bản triển khai Next.js ngày 03/12
 
-Chạy thư mục `frontend` tại cổng 3000. Màn Lan ở `/`, hộp phiếu ở `/family`, màn vận hành ở `/workspace`. Component dùng hàm `api()` để lấy phiên Supabase và gửi thao tác tới Next. Mọi lần nhấn gửi cần giữ nguyên nội dung cho tới khi nhận phản hồi. Chỉ hiển thị là đã phân tích khi đọc được trường analysis của đúng hồ sơ. Với phản hồi của Minh, luôn hiển thị snapshot và validity của chính phiếu. UI đã thử ở 390 px, trang rộng và chế độ giảm chuyển động. Các kịch bản cổng 5051 dưới đây thuộc Flask. [Luồng và cách test bản triển khai](09-Ban-nop-Nextjs-Supabase.md) · [Giao ước hiện hành](../API_CONTRACT.md)
+Chạy thư mục `frontend` tại cổng 3000. Trang giới thiệu và sơ đồ ở `/`. Màn Lan ở `/kiem-tra`, hộp phiếu ở `/family`, màn vận hành ở `/workspace`. Component dùng hàm `api()` để lấy phiên Supabase và gửi thao tác tới Next. Mọi lần nhấn gửi cần giữ nguyên nội dung cho tới khi nhận phản hồi. Chỉ hiển thị là đã phân tích khi đọc được trường analysis của đúng hồ sơ. Với phản hồi của Minh, luôn hiển thị snapshot và validity của chính phiếu. UI đã thử ở 390 px, trang rộng và chế độ giảm chuyển động. Các kịch bản cổng 5051 dưới đây thuộc Flask. [Luồng và cách test bản triển khai](09-Ban-nop-Nextjs-Supabase.md) · [Giao ước hiện hành](../API_CONTRACT.md)
 
 Hiện Dev A phụ trách cả hai phía. Để tự đóng vai Lan và Minh trên cùng máy, dùng [kịch bản test với hai tài khoản demo](05-Tu-test-Lan-va-Minh.md). Khi chỉnh giao diện Case và Family, đối chiếu với [ba landing page và thứ tự ưu tiên cho bản nộp](06-Tham-khao-UX.md).
 
@@ -81,6 +81,6 @@ sequenceDiagram
 
 1. Trong [kiểu dữ liệu API](../frontend/src/types/api.ts), thêm kiểu request/response Case v2 theo JSON mẫu. Các component Family và Report còn dùng v1.
 2. Trong [API client](../frontend/src/lib/api-client.ts), thêm hàm tạo và đọc hồ sơ. Truyền token phiên, giữ cùng key khi retry và đọc lỗi theo HTTP status cùng `error.code`.
-3. Trong [màn kiểm tra](../frontend/src/app/page.tsx), giữ bản nhập khi lỗi. Sau khi tạo thành công, giữ ID trong đường dẫn hoặc cơ chế điều hướng có thể khôi phục sau reload.
+3. Trong [màn kiểm tra](../frontend/src/app/kiem-tra/check-form.tsx), giữ bản nhập khi lỗi. Sau khi tạo thành công, giữ ID trong đường dẫn hoặc cơ chế điều hướng có thể khôi phục sau reload.
 4. Trong [thẻ kết quả](../frontend/src/components/AnalysisResultCard.tsx), hiển thị hành động trước, tiếp theo là bằng chứng và các trường chưa rõ. Dùng kiểu v2 cho luồng này. Các nút gửi Family/Report cần contract tương ứng trước khi nối dữ liệu v2 vào chúng.
 5. Khi backend có URL chạy thử, kiểm tra bằng một tin tự nhập, reload hồ sơ rồi thử gửi với mạng ngắt quãng. Ghi lại HTTP status và `case_id` để hai dev đối chiếu số hồ sơ thực sự được tạo.

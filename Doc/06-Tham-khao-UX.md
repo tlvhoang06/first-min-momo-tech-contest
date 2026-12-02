@@ -1,5 +1,19 @@
 # Giao diện Phút Một khi người dùng vừa nhận một tin lạ
 
+## Trang giới thiệu và màn thao tác trên Next.js
+
+Người lần đầu vào `/` thấy tình huống chuyển tiền, nút mở form, sơ đồ ba bước và ví dụ đổi số tiền. Người đã biết việc cần làm có thể mở thẳng `/kiem-tra`. Nhấn vào thẻ tin của Minh sẽ điền sẵn tin giả lập. Chỉ nút phân tích trong biểu mẫu mới gửi dữ liệu tới Gemini.
+
+| Trang thật để xem | Một thao tác để học bố cục | Quyết định thiết kế của Phút Một |
+|---|---|---|
+| [Wise](https://wise.com/) | Từ phần giới thiệu tìm nút gửi tiền và công cụ nhập số tiền | Cho Lan vào màn kiểm tra bằng một lần bấm ở đầu trang |
+| [Linear](https://linear.app/) | Xem phần minh họa bằng giao diện sản phẩm, rồi cuộn đến phần Intake | Cho khách đổi từ yêu cầu 20 triệu sang 2 triệu và đọc phản hồi gắn với từng bản |
+| [Signal](https://signal.org/) | Cuộn từ phần giới thiệu xuống Why use Signal và Share Without Insecurity | Tách lời giới thiệu, sơ đồ hành trình và tình huống quyền chia sẻ bằng các dải nền riêng |
+
+Mở trang bằng bàn phím và bấm **Cách hoạt động**. Sơ đồ đọc từ trái sang phải trên máy tính và từ trên xuống trên điện thoại. Kim đồng hồ xoay và thẻ tin hiện một lần khi vào trang. Người dùng bật giảm chuyển động vẫn thấy ngay mọi nội dung. [Luồng chạy và cách test](09-Ban-nop-Nextjs-Supabase.md)
+
+## Tài liệu nguyên mẫu cổng 5051
+
 Đã áp dụng thiết kế cho màn Lan trên Flask ở cổng 5051. Xem [màn đã làm, kết quả kiểm thử và các điểm còn vướng trong hành trình](07-Man-Lan-va-kiem-chung-san-pham.md). Màn hộp phiếu của Minh vẫn ở bước đề xuất.
 
 Lan mở trang vì muốn biết nên làm gì với tin nhắn trước mặt. Minh mở trang vì Lan vừa hỏi một câu cụ thể. Hai người cần hai điểm bắt đầu khác nhau. Ba trang dưới đây được chọn theo mức phù hợp với hai việc đó.

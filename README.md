@@ -24,7 +24,7 @@ Khi nhận được tin nhắn giục chuyển tiền, người dùng đọc l�
 
 [Đọc code theo thứ tự bấm nút, kịch bản kiểm thử và quay video](Doc/09-Ban-nop-Nextjs-Supabase.md) · [Slide trình bày sáu trang](Ban-nop/Phut-Mot-Trinh-bay.pdf)
 
-Lan mở trang chính, chọn **Dùng tin mẫu** hoặc đưa một tin mới vào. **Phân tích tin nhắn** gọi Gemini. **Lưu bản nháp** cho phép tự ghi chi tiết. Trong kết quả, xem trích dẫn được đánh dấu, sửa dữ kiện nếu cần rồi chọn **Hỏi người thân**. Tại Family, Lan tạo mã. Minh nhập mã ở trình duyệt khác. Lan xác nhận sau khi đối chiếu người nhận qua kênh quen thuộc. Lan gửi phần đã chọn, Minh trả lời và Lan quan sát hiệu lực sau khi sửa số tiền.
+Lan mở trang giới thiệu, xem sơ đồ rồi bấm **Kiểm tra tin nhắn** (hoặc mở trực tiếp `/kiem-tra`). Tại đây Lan chọn **Dùng tin mẫu** hoặc đưa một tin mới vào. **Phân tích tin nhắn** gọi Gemini. **Lưu bản nháp** cho phép tự ghi chi tiết. Trong kết quả, xem trích dẫn được đánh dấu, sửa dữ kiện nếu cần rồi chọn **Hỏi người thân**. Tại Family, Lan tạo mã. Minh nhập mã ở trình duyệt khác. Lan xác nhận sau khi đối chiếu người nhận qua kênh quen thuộc. Lan gửi phần đã chọn, Minh trả lời và Lan quan sát hiệu lực sau khi sửa số tiền.
 
 Luồng cộng đồng chỉ thu trích đoạn khi người gửi mở mục góp nguồn và đồng ý. Hai chủ tài khoản khác nhau trong cùng workspace phải báo cùng cơ chế có căn cứ mới tạo nhóm xem xét. Người vận hành dùng trang `/workspace` để duyệt hoặc thu hồi. Để cấp quyền, quản trị viên Supabase tạo tài khoản email/mật khẩu và đặt **app_metadata** `pm_ops=true` và `pm_workspace` bằng UUID workspace của Lan, qua Admin API hoặc SQL Editor. Với mọi quyền vận hành, phải làm mới phiên sau khi đổi metadata. Dùng project demo riêng và tài khoản vận hành dành riêng cho buổi chấm.
 
