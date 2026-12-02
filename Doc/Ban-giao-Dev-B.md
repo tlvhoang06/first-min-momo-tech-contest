@@ -2,7 +2,7 @@
 
 ## Landing page kể chuyện theo cuộn
 
-Đọc [trang chủ](../frontend/src/app/page.tsx) để sửa lời dẫn và tình huống. [ScrollStory](../frontend/src/app/scroll-story.tsx) theo dõi các khối có data-reveal bằng IntersectionObserver. [product.css](../frontend/src/app/product.css) tạo chuyển động khi khối nhận lớp story-seen. HTML gốc hiển thị đầy đủ khi tắt JavaScript. Nút đổi số tiền trong minh họa dùng React tại máy. Nút Kiểm tra tin nhắn mới mở màn thao tác. [Cách kiểm bằng bàn phím, điện thoại và chế độ giảm chuyển động](06-Tham-khao-UX.md)
+Trang chủ gọi [PhoneJourney](../frontend/src/app/phone-journey.tsx). Hàm paint đọc vị trí cuộn trong vùng ghim rồi cập nhật góc xoay, độ đậm, độ mờ và màn hình của điện thoại. [product.css](../frontend/src/app/product.css) hiển thị các mặt trong phối cảnh 3D. Số tiền trên phiếu là dữ liệu minh họa. Khi cần thao tác với Gemini, dùng nút Kiểm tra tin nhắn hoặc Dùng tin mẫu. [Kịch bản kiểm giao diện](06-Tham-khao-UX.md)
 
 ## Bản triển khai Next.js ngày 03/12
 

@@ -2,17 +2,11 @@
 
 ## Trang giới thiệu và màn thao tác trên Next.js
 
-Người lần đầu vào `/` thấy tình huống chuyển tiền, nút mở form và ba chương có thể cuộn hoặc chọn từ thanh điều hướng. Người đã biết việc cần làm có thể mở thẳng `/kiem-tra`. Nhấn vào thẻ tin của Minh sẽ điền sẵn tin giả lập. Chỉ nút phân tích trong biểu mẫu mới gửi dữ liệu tới Gemini.
+Trang chủ dựng điện thoại bằng CSS 3D, gồm mặt kính, các lớp cạnh kim loại và mặt lưng có cụm camera. Chữ dùng Be Vietnam Pro không chân, tự phục vụ từ ứng dụng. Mô hình và lời nhắn là minh họa do nhóm dựng. [Bố cục chữ tham khảo](https://www.apple.com/vn/airpods-pro/) · [Chuyển động 3D tham khảo](https://webflow.com/made-in-webflow/website/earbuddies-spline) · [Chữ hiện theo cuộn](https://tympanus.net/Development/ScrollBlurTypography/)
 
-| Trang thật để xem | Một thao tác để học bố cục | Quyết định thiết kế của Phút Một |
-|---|---|---|
-| [Wise](https://wise.com/) | Từ phần giới thiệu tìm nút gửi tiền và công cụ nhập số tiền | Cho Lan vào màn kiểm tra bằng một lần bấm ở đầu trang |
-| [Linear](https://linear.app/) | Xem phần minh họa bằng giao diện sản phẩm, rồi cuộn đến phần Intake | Cho khách đổi từ yêu cầu 20 triệu sang 2 triệu và đọc phản hồi gắn với từng bản |
-| [Signal](https://signal.org/) | Cuộn từ phần giới thiệu xuống Why use Signal và Share Without Insecurity | Tách lời giới thiệu, sơ đồ hành trình và tình huống quyền chia sẻ bằng các dải nền riêng |
+**Cách tự thử ở cổng 3000.** Mở đầu trang, cuộn chậm đến câu “đừng gọi lại”. Dừng giữa lúc chữ đang rõ dần, rồi cuộn ngược. Tiếp tục xuống tới lúc thấy cụm camera. Khi mặt kính quay lại, máy hiển thị phiếu Lan gửi Minh với số tiền 20.000.000 đồng và lời phủ nhận của Minh. Ra khỏi cảnh điện thoại, bấm “Sau khi Lan sửa” để xem vì sao phản hồi cũ vẫn thuộc về 20 triệu. Với chế độ giảm chuyển động hoặc cửa sổ thấp, lời kể xuất hiện tuần tự ở dạng tĩnh.
 
-Trang mở bằng ảnh minh họa Lan cầm điện thoại, một câu mô tả và nút kiểm tra. Ba mục **Đọc tin**, **Hỏi người thân**, **Đối chiếu lại** dẫn tới ba phần của cùng một tình huống. Newsreader dùng cho tiêu đề, Be Vietnam Pro dùng cho nội dung, nút và dữ liệu. Hai phông có dấu tiếng Việt và được phục vụ từ chính ứng dụng.
-
-**Cách tự thử.** Mở trang ở đầu rồi cuộn chậm. Tới tin gốc, cụm “đừng gọi lại” được gạch sáng. Phiếu kế tiếp cho thấy hai trường Lan chia sẻ và lời phủ nhận của Minh. Cuộn ngược để đọc lại. Mỗi phần chỉ hiện động một lần. Bật Reduce motion trên thiết bị và tải lại để đọc các phần ngay. Chuyển giữa hai bản 20 triệu và 2 triệu. Cả trang kể chuyện dùng dữ liệu minh họa; người dùng bấm sang biểu mẫu rồi gửi mới phát sinh request phân tích. [Luồng chạy và cách test](09-Ban-nop-Nextjs-Supabase.md)
+**Cách đọc code.** [PhoneJourney](../frontend/src/app/phone-journey.tsx) lấy vị trí cuộn trong cảnh, đổi thành một số từ 0 đến 1 và truyền góc xoay, độ rõ của chữ, màn hình hiện tại cho [CSS](../frontend/src/app/product.css). Dừng cuộn giữ nguyên tiến độ. Cuộn ngược khôi phục trạng thái trước. Luồng minh họa chạy tại trình duyệt. Chọn “Dùng tin mẫu” để chuyển qua màn Lan với nội dung điền sẵn.
 
 ## Tài liệu nguyên mẫu cổng 5051
 

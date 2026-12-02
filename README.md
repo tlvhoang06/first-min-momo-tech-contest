@@ -34,4 +34,4 @@ Mẫu “Mẹ ơi, con là Minh…” và dữ liệu kiểm thử là hư cấu
 
 Nhóm dùng khung Next.js/React, TypeScript, Supabase JS, Supabase Auth, PostgreSQL, Supabase Storage và Gemini API. PGlite dùng để thực thi kiểm thử SQL cục bộ. Thư viện và phiên bản được khóa trong `frontend/package-lock.json`. Các file trong `Doc/` gồm đặc tả, đề xuất, thể lệ và nhật ký phát triển. Codex hỗ trợ lập trình, kiểm thử và soạn tài liệu. Nhạc, ảnh người dùng thật và logo MoMo không được dùng làm tài sản thương hiệu của ứng dụng.
 
-Ảnh Lan ở trang giới thiệu được tạo bằng ImageGen để minh họa tình huống hư cấu. Hai phông Newsreader và Be Vietnam Pro được phân phối tại máy chủ ứng dụng theo [giấy phép đi kèm](frontend/src/app/fonts).
+Điện thoại ở trang chủ được dựng bằng CSS 3D, dùng tình huống Lan–Minh hư cấu. Bản thiết kế trước dùng ảnh tạo bằng ImageGen. Chữ trên bản hiện tại dùng Be Vietnam Pro được phân phối theo [giấy phép đi kèm](frontend/src/app/fonts).

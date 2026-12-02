@@ -5,7 +5,7 @@
   --green: #225340;
   --plum: #8b3044;
   --line: #d5d5ca;
-  --serif: var(--story-display), Georgia, serif;
+  --serif: var(--story-body), system-ui, sans-serif;
   font:
     16px/1.55 var(--story-body), "Segoe UI",
     Arial,
